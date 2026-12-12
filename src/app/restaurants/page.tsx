@@ -1,8 +1,6 @@
-import Link from 'next/link';
-import Image from 'next/image';
-import { FiClock, FiMapPin, FiStar } from 'react-icons/fi';
 import { Container } from '@/components/layouts/container';
 import { SectionHeader } from '@/components/layouts/section-header';
+import { RestaurantCard } from '@/components/common/restaraunt-card';
 
 const restaurants = [
     {
@@ -69,66 +67,18 @@ export default function RestaurantsPage() {
             />
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {restaurants.map((restaraunt) => (
-                    <Link
-                        key={restaraunt.id}
-                        href={`/restaurants/${restaraunt.slug
-                            .toLocaleLowerCase()
-                            .replaceAll(' ', '-')}`}
-                        className="group relative overflow-hidden rounded-xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-lg"
-                    >
-                        <div className="relative aspect-16/10 overflow-hidden bg-background">
-                            <Image
-                                src={restaraunt.image}
-                                alt={restaraunt.name}
-                                className="object-cover transition duration-300 group-hover:scale-105"
-                                fill
-                            />
-                        </div>
-
-                        <div className="absolute left-3 top-3 z-1">
-                            <span
-                                className={`rounded-full px-3 py-1 text-xs font-medium ${
-                                    restaraunt.isOpen
-                                        ? 'bg-white text-green-600'
-                                        : 'bg-black/70 text-white'
-                                }`}
-                            >
-                                {restaraunt.isOpen ? 'Открыто' : 'Закрыто'}
-                            </span>
-                        </div>
-
-                        <div className="p-4">
-                            <div className="flex items-start justify-between gap-3">
-                                <div>
-                                    <h3 className="font-semibold text-text transition group-hover:text-primary">
-                                        {restaraunt.name}
-                                    </h3>
-                                    <p className="mt-1 text-sm text-muted">{restaraunt.cuisine}</p>
-
-                                    <div className="flex shrink-0 items-center gap-1 rounded-md bg-orange-50 px-2 py-1 text-sm font-medium text-orange-600">
-                                        <FiStar size={12} className="fill-current" />
-                                        {restaraunt.rating}
-                                    </div>
-                                </div>
-                            </div>
-                             <div className="mt-4 flex flex-col items-start gap-y-2 text-xs text-muted">
-                                    <div className="flex items-center gap-1.5">
-                                        <FiClock size={14} />
-                                        {restaraunt.deliveryTime}
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <FiMapPin size={14} />
-                                        {restaraunt.location}
-                                    </div>
-                                </div>
-                                <div className="mt-3 border-t border-border pt-3 text-xs text-muted">
-                                    Стоимость доставки{' '}
-                                    <span className="font-medium text-text">
-                                        {restaraunt.deliveryFee} ₽
-                                    </span>
-                                </div>
-                        </div>
-                    </Link>
+                    <RestaurantCard
+                        id={restaraunt.id}
+                        slug={restaraunt.slug}
+                        name={restaraunt.name}
+                        image={restaraunt.image}
+                        cuisine={restaraunt.cuisine}
+                        rating={restaraunt.rating}
+                        deliveryTime={restaraunt.deliveryTime}
+                        deliveryFee={restaraunt.deliveryFee}
+                        location={restaraunt.location}
+                        isOpen={restaraunt.isOpen}
+                    />
                 ))}
             </div>
         </Container>

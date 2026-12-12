@@ -1,0 +1,45 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import { GoPlus } from 'react-icons/go';
+
+type DishCardProps = {
+    id: number;
+    slug: string;
+    image: string;
+    name: string;
+    description: string;
+    price: number;
+};
+
+export function DishCard({ id, slug, image, name, description, price }: DishCardProps) {
+    return (
+        <Link
+            key={id}
+            href={`/menu/${slug.toLocaleLowerCase().replaceAll(' ', '-')}`}
+            className="group overflow-hidden rounded-xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-lg"
+        >
+            <div className="relative aspect-4/3 overflow-hidden">
+                <Image
+                    src={image}
+                    alt={name}
+                    className="object-cover transition duration-300 group-hover:scale-105"
+                    fill
+                />
+            </div>
+            <div className="p-4">
+                <h3 className="text-base font-semibold text-text transition group-hover:text-primary">
+                    {name}
+                </h3>
+                <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted">
+                    {description}
+                </p>
+                <div className="mt-4 flex items-center justify-between">
+                    <span className="text-lg font-bold text-primary">{price.toFixed(2)} ₽</span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-lg text-white transition group-hover:bg-primary-hover">
+                        <GoPlus size={18} />
+                    </span>
+                </div>
+            </div>
+        </Link>
+    );
+}

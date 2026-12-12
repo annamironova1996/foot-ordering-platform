@@ -2,8 +2,7 @@ import Image from 'next/image';
 import { Container } from '@/components/layouts/container';
 import { FiClock, FiMapPin, FiStar } from 'react-icons/fi';
 import { SectionHeader } from '@/components/layouts/section-header';
-import Link from 'next/link';
-import { GoPlus } from 'react-icons/go';
+import { DishCard } from '@/components/common/dish-card';
 
 const menuItems = [
     {
@@ -148,37 +147,15 @@ export default function RestaurantPage() {
                 <SectionHeader title={'Посмотрите наше меню'} subtitle={'Меню свежих боулов'} />
                 <div className="mt-8">
                     <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {menuItems.map((dish) => (
-                            <Link
-                                key={dish.id}
-                                href={`/menu/${dish.slug.toLocaleLowerCase().replaceAll(' ', '-')}`}
-                                className="group overflow-hidden rounded-xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-lg"
-                            >
-                                <div className="relative aspect-4/3 overflow-hidden">
-                                    <Image
-                                        src={dish.image}
-                                        alt={dish.name}
-                                        className="object-cover transition duration-300 group-hover:scale-105"
-                                        fill
-                                    />
-                                </div>
-                                <div className="p-4">
-                                    <h3 className="text-base font-semibold text-text transition group-hover:text-primary">
-                                        {dish.name}
-                                    </h3>
-                                    <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted">
-                                        {dish.description}
-                                    </p>
-                                    <div className="mt-4 flex items-center justify-between">
-                                        <span className="text-lg font-bold text-primary">
-                                            {dish.price.toFixed(2)} ₽
-                                        </span>
-                                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-lg text-white transition group-hover:bg-primary-hover">
-                                            <GoPlus size={18} />
-                                        </span>
-                                    </div>
-                                </div>
-                            </Link>
+                        {menuItems.map((item) => (
+                            <DishCard
+                                id={item.id}
+                                slug={item.slug}
+                                image={item.image}
+                                name={item.name}
+                                description={item.description}
+                                price={item.price}
+                            />
                         ))}
                     </div>
                 </div>
