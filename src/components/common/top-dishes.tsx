@@ -58,6 +58,7 @@ export function TopDishes() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {dishes.map((dish) => (
                     <DishCard
+                        key={dish.id}
                         id={dish.id}
                         slug={dish.slug}
                         image={dish.image}

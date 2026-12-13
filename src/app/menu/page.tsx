@@ -107,6 +107,7 @@ export default function MenuPage() {
                 <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {menuItems.map((item) => (
                         <DishCard
+                            key={item.id}
                             id={item.id}
                             slug={item.slug}
                             image={item.image}
