@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { FiMenu, FiSearch, FiShoppingBag, FiX } from 'react-icons/fi';
 import { CartSidebar } from '../common/cart-sidebar';
+import { useAuthModal } from '@/store/authModalStore';
 
 export function Header() {
     const [isOpenMenu, setIsOpenMenu] = useState(false);
     const [isOpenCart, setIsOpenCart] = useState(false);
+    const { openLogin } = useAuthModal();
 
     return (
         <header className="relative z-40 bg-white">
@@ -82,7 +84,10 @@ export function Header() {
                         </span>
                     </button>
 
-                    <button className="cursor-pointer rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover">
+                    <button
+                        className="cursor-pointer rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
+                        onClick={openLogin}
+                    >
                         Войти
                     </button>
                 </div>
@@ -166,7 +171,10 @@ export function Header() {
                         Корзина
                     </button>
 
-                    <button className="cursor-pointer rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover">
+                    <button
+                        className="cursor-pointer rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
+                        onClick={openLogin}
+                    >
                         Войти
                     </button>
                 </div>

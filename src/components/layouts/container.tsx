@@ -1,3 +1,5 @@
+import { LoginModal } from '../modals/login-modal';
+import { RegisterModal } from '../modals/register-modal';
 import { Footer } from './footer';
 import { Header } from './header';
 import { cn } from 'cn';
@@ -16,6 +18,8 @@ export function Container({
                 {children}
             </main>
             <Footer />
+            <RegisterModal />
+            <LoginModal />
         </>
     );
 }
