@@ -146,7 +146,7 @@ export default function OrdersPage() {
                             key={order.id}
                             className="overflow-hidden rounded-xl border border-border bg-white"
                         >
-                            <div className="flex flex-col gap-3 bg-background px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex flex-col gap-3 bg-background border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                         <FiBox size={70} />
