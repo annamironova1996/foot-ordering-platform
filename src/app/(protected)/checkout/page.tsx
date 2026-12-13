@@ -46,7 +46,7 @@ const cartItems = [
 ];
 
 export default function CheckoutPage() {
-    const subtotal = cartItems.reduce((total, item) => total + item.price + item.quantity, 0);
+    const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
 
     const deliveryFee = 0;
     const tax = subtotal * 0.02;
