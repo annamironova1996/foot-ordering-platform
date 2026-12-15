@@ -108,7 +108,7 @@ export default async function RestaurantsAdminPage() {
                                     <td className="px-5 py-4 text-right">
                                         <DeleteRestaurantButton
                                             restaurantId={restaurant.id}
-                                            rstaurantName={restaurant.name}
+                                            restaurantName={restaurant.name}
                                         />
                                     </td>
                                 </tr>
@@ -176,7 +176,7 @@ export default async function RestaurantsAdminPage() {
 
                             <DeleteRestaurantButton
                                 restaurantId={restaurant.id}
-                                rstaurantName={restaurant.name}
+                                restaurantName={restaurant.name}
                             />
                         </div>
                     </div>

@@ -1,47 +1,16 @@
+import { DeleteMenuItemButton } from '@/components/ui/delete-menu-item-button';
+import { menuCategories } from '@/constants/menu-categories';
+import { getMenuItems } from '@/server-actions/menu/get-menu-items';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
 
-const menuItems = [
-    {
-        id: 1,
-        name: 'Паста Альфредо со сливочным соусом',
-        category: 'Паста',
-        restaurant: 'Фреш Боул',
-        price: 1040,
-        available: true,
-        image: '/images/pasta.jpg',
-    },
-    {
-        id: 2,
-        name: 'Пицца Маргарита',
-        category: 'Пицца',
-        restaurant: 'Паста Корнер',
-        price: 1200,
-        available: true,
-        image: '/images/pizza.jpg',
-    },
-    {
-        id: 3,
-        name: 'Лапша с курицей',
-        category: 'Лапша',
-        restaurant: 'Голден Вок',
-        price: 960,
-        available: true,
-        image: '/images/noodles.jpg',
-    },
-    {
-        id: 4,
-        name: 'Шоколадный торт',
-        category: 'Десерты',
-        restaurant: 'Сладкие соблазны',
-        price: 640,
-        available: false,
-        image: '/images/cakes.jpg',
-    },
-];
+export const dynamic = 'force-dynamic';
 
-export default function MenuPage() {
+export default async function MenuPage() {
+    const result = await getMenuItems();
+
+    const menuItems = result.success ? result.menuItems : [];
     return (
         <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -115,7 +84,13 @@ export default function MenuPage() {
 
                                     <td className="px-5 py-4 text-muted">{item.restaurant}</td>
 
-                                    <td className="px-5 py-4 text-muted">{item.category}</td>
+                                    <td className="px-5 py-4 text-muted">
+                                        {
+                                            menuCategories.find(
+                                                (category) => category.slug === item.category
+                                            )?.name
+                                        }
+                                    </td>
 
                                     <td className="px-5 py-4 font-medium text-text">
                                         {item.price.toFixed(2)} ₽
@@ -135,13 +110,10 @@ export default function MenuPage() {
 
                                     <td className="px-5 py-4">
                                         <div className="flex justify-end gap-2">
-                                            <button
-                                                type="button"
-                                                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted transition hover:border-error hover:text-error"
-                                                aria-label={`Удалить ${item.name}`}
-                                            >
-                                                <FiTrash2 size={16} />
-                                            </button>
+                                            <DeleteMenuItemButton
+                                                menuItemId={item.id}
+                                                menuItemName={item.name}
+                                            />
                                         </div>
                                     </td>
                                 </tr>
@@ -187,13 +159,10 @@ export default function MenuPage() {
                             </div>
 
                             <div className="mt-3">
-                                <button
-                                    type="button"
-                                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-muted transition hover:border-error hover:text-error"
-                                >
-                                    <FiTrash2 size={15} />
-                                    Удалить
-                                </button>
+                                <DeleteMenuItemButton
+                                    menuItemId={item.id}
+                                    menuItemName={item.name}
+                                />
                             </div>
                         </div>
                     ))}

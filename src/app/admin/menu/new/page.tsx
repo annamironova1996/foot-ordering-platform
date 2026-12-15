@@ -184,13 +184,33 @@ export default function AddMenuItem() {
                             defaultValue="available"
                             className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
                         >
-                            <option value="available">В наличии</option>
+                            <option value="true">В наличии</option>
 
-                            <option value="unavailable">Нет в наличии</option>
+                            <option value="false">Нет в наличии</option>
                         </select>
 
                         <p className="mt-1.5 text-xs text-muted">
                             Отметьте блюдо как недоступное, если в данный момент его нельзя заказать
+                        </p>
+                    </div>
+
+                    <div className='md:col-span-2'>
+                        <label className="mb-2 block text-sm font-medium text-text">
+                            Популярное блюдо
+                        </label>
+
+                        <select
+                            name="topDish"
+                            defaultValue="topDish"
+                            className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
+                        >
+                            <option value="true">Да</option>
+
+                            <option value="false">Нет</option>
+                        </select>
+
+                        <p className="mt-1.5 text-xs text-muted">
+                            Отметьте это блюдо как популярное, чтобы выделить его среди остальных.
                         </p>
                     </div>
 

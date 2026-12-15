@@ -8,18 +8,18 @@ import { FiTrash2 } from 'react-icons/fi';
 
 type DeleteRestaurantButtonProps = {
     restaurantId: string;
-    rstaurantName: string;
+    restaurantName: string;
 };
 
 export function DeleteRestaurantButton({
     restaurantId,
-    rstaurantName,
+    restaurantName,
 }: DeleteRestaurantButtonProps) {
     const router = useRouter();
     const [isDeleting, setIsDeleting] = useState(false);
 
     const handleDelete = async () => {
-        const confirmed = window.confirm(`Вы действительно хотите удалить ${rstaurantName}?`);
+        const confirmed = window.confirm(`Вы действительно хотите удалить ${restaurantName}?`);
 
         if (!confirmed) return;
 
