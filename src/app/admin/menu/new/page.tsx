@@ -1,55 +1,93 @@
 'use client';
 
+import { menuCategories } from '@/constants/menu-categories';
+import { getRestaurantOptions } from '@/server-actions/restaurants/get-restaurant-options';
 import Image from 'next/image';
-import { ChangeEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ChangeEvent, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { FiImage, FiTrash2, FiUploadCloud } from 'react-icons/fi';
 
-const restaurants = ['Фреш Боул', 'Паста Корнер', 'Голден Вок', 'Сладкие соблазны'];
-
-const categories = [
-    'Завтраки',
-    'Десерты',
-    'Мороженое',
-    'Лапша',
-    'Паста',
-    'Пицца',
-    'Роллы',
-    'Овощи',
-];
-
 export default function AddMenuItem() {
+    const router = useRouter();
     const [image, setImage] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<null | File>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [restaurants, setRestaurants] = useState<{ id: string; name: string }[]>([]);
 
-    const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
+    const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
 
-        if (!file) return;
+        if (!file) {
+            return;
+        }
+        if (image) {
+            URL.revokeObjectURL(image);
+        }
 
-        const imageUrl = URL.createObjectURL(file);
-
-        setImage(imageUrl);
-
-        e.target.value = '';
+        setImageFile(file);
+        setImage(URL.createObjectURL(file));
     };
 
     const removeImage = () => {
         if (image) {
             URL.revokeObjectURL(image);
         }
-
         setImage(null);
+        setImageFile(null);
     };
 
-    const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!image) {
-            alert('Пожалуйста, загрузите изображение блюда.');
+        if (!imageFile) {
+            toast.error('Пожалуйста, загрузите изображение блюда.');
             return;
         }
 
-        // Здесь будет логика добавления блюда
+        setIsSubmitting(true);
+
+        try {
+            const formData = new FormData(e.currentTarget);
+
+            formData.append('image', imageFile);
+
+            const response = await fetch('/api/menu-item', {
+                method: 'POST',
+                body: formData,
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Неудачная попытка при создании блюда');
+            }
+
+            toast.success('Новое блюдо успешно добавлено!');
+            router.push('/admin/menu');
+        } catch (error) {
+            toast.error(
+                error instanceof Error ? error.message : 'Что-то пошло не так! Попробуйте снова!'
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
     };
+
+    useEffect(() => {
+        const fetchRestaurans = async () => {
+            const result = await getRestaurantOptions();
+
+            if (!result.success) {
+                toast.error(result.error as string);
+                return;
+            }
+
+            setRestaurants(result.restaurants);
+        };
+
+        fetchRestaurans();
+    }, []);
 
     return (
         <div className="p-4 sm:p-6 lg:p-8">
@@ -70,6 +108,7 @@ export default function AddMenuItem() {
                         </label>
 
                         <input
+                            name="name"
                             type="text"
                             placeholder="Например, паста Альфредо со сливочным соусом"
                             className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
@@ -80,6 +119,7 @@ export default function AddMenuItem() {
                         <label className="mb-2 block text-sm font-medium text-text">Ресторан</label>
 
                         <select
+                            name="restaurantId"
                             defaultValue=""
                             className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
                         >
@@ -88,8 +128,8 @@ export default function AddMenuItem() {
                             </option>
 
                             {restaurants.map((restaurant) => (
-                                <option key={restaurant} value={restaurant}>
-                                    {restaurant}
+                                <option key={restaurant.id} value={restaurant.id}>
+                                    {restaurant.name}
                                 </option>
                             ))}
                         </select>
@@ -101,6 +141,7 @@ export default function AddMenuItem() {
                         </label>
 
                         <select
+                            name="category"
                             defaultValue=""
                             className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
                         >
@@ -108,9 +149,9 @@ export default function AddMenuItem() {
                                 Выберите категорию
                             </option>
 
-                            {categories.map((category) => (
-                                <option key={category} value={category}>
-                                    {category}
+                            {menuCategories.map((category) => (
+                                <option key={category.slug} value={category.slug}>
+                                    {category.name}
                                 </option>
                             ))}
                         </select>
@@ -125,6 +166,7 @@ export default function AddMenuItem() {
                             </span>
 
                             <input
+                                name="price"
                                 type="number"
                                 min="0"
                                 step="0.01"
@@ -138,6 +180,7 @@ export default function AddMenuItem() {
                         <label className="mb-2 block text-sm font-medium text-text">Наличие</label>
 
                         <select
+                            name="available"
                             defaultValue="available"
                             className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
                         >
@@ -155,6 +198,7 @@ export default function AddMenuItem() {
                         <label className="mb-2 block text-sm font-medium text-text">Описание</label>
 
                         <textarea
+                            name="description"
                             rows={5}
                             placeholder="Кратко опишите блюдо..."
                             className="w-full resize-none rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
@@ -201,6 +245,7 @@ export default function AddMenuItem() {
                                 <span className="mt-1 text-xs text-muted">PNG, JPG или WEBP</span>
 
                                 <input
+                                    name="image"
                                     type="file"
                                     accept="image/png,image/jpeg,image/webp"
                                     onChange={handleImageChange}
@@ -222,9 +267,10 @@ export default function AddMenuItem() {
                 <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:justify-end">
                     <button
                         type="submit"
+                        disabled={isSubmitting}
                         className="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary-hover"
                     >
-                        Добавить блюдо
+                        {isSubmitting ? 'Добавление блюда...' : 'Добавить блюдо'}
                     </button>
                 </div>
             </form>

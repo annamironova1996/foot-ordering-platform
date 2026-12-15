@@ -1,5 +1,5 @@
 import { DeleteRestaurantButton } from '@/components/ui/delete-restaurant-button';
-import { getAllRestaurants } from '@/server-actions/restaurants/ger-all-restaurants';
+import { getAllRestaurants } from '@/server-actions/restaurants/get-all-restaurants';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FaPlus, FaStar } from 'react-icons/fa';
