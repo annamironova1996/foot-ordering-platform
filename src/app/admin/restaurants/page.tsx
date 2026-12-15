@@ -1,56 +1,14 @@
+import { DeleteRestaurantButton } from '@/components/ui/delete-restaurant-button';
+import { getAllRestaurants } from '@/server-actions/restaurants/ger-all-restaurants';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FaPlus, FaStar } from 'react-icons/fa';
-import { FiTrash2 } from 'react-icons/fi';
 
-const restaurants = [
-    {
-        id: 1,
-        name: 'Фреш Боул',
-        image: '/images/fresh-bowl.jpg',
-        cuisine: 'Здоровое питание, салаты',
-        rating: 4.9,
-        deliveryTime: '15–25 мин',
-        deliveryFee: 2.49,
-        location: 'Грин-авеню',
-        isOpen: true,
-    },
-    {
-        id: 2,
-        name: 'Паста Корнер',
-        image: '/images/pasta-corner.jpg',
-        cuisine: 'Итальянская кухня, паста',
-        rating: 4.5,
-        deliveryTime: '25–35 мин',
-        deliveryFee: 2.99,
-        location: 'Оук-стрит',
-        isOpen: false,
-    },
-    {
-        id: 3,
-        name: 'Голден Вок',
-        image: '/images/golden-wok.jpg',
-        cuisine: 'Китайская кухня, лапша',
-        rating: 4.7,
-        deliveryTime: '20–30 мин',
-        deliveryFee: 2.49,
-        location: 'Мейн-стрит',
-        isOpen: true,
-    },
-    {
-        id: 4,
-        name: 'Сладкие соблазны',
-        image: '/images/sweet-cravings.jpg',
-        cuisine: 'Десерты, выпечка',
-        rating: 4.8,
-        deliveryTime: '15–25 мин',
-        deliveryFee: 1.99,
-        location: 'Парк-роуд',
-        isOpen: true,
-    },
-];
+export const dynamic = 'force-dynamic';
 
-export default function RestaurantsAdminPage() {
+export default async function RestaurantsAdminPage() {
+    const { restaurants } = await getAllRestaurants();
+
     return (
         <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
             <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -148,13 +106,10 @@ export default function RestaurantsAdminPage() {
                                     </td>
 
                                     <td className="px-5 py-4 text-right">
-                                        <button
-                                            type="button"
-                                            aria-label={`Удалить ${restaurant.name}`}
-                                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-red-50 hover:text-error"
-                                        >
-                                            <FiTrash2 size={14} />
-                                        </button>
+                                        <DeleteRestaurantButton
+                                            restaurantId={restaurant.id}
+                                            rstaurantName={restaurant.name}
+                                        />
                                     </td>
                                 </tr>
                             ))}
@@ -219,13 +174,10 @@ export default function RestaurantsAdminPage() {
                         <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
                             <p className="text-xs text-muted">{restaurant.location}</p>
 
-                            <button
-                                type="button"
-                                aria-label={`Удалить ${restaurant.name}`}
-                                className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-red-50 hover:text-error"
-                            >
-                                <FiTrash2 size={14} />
-                            </button>
+                            <DeleteRestaurantButton
+                                restaurantId={restaurant.id}
+                                rstaurantName={restaurant.name}
+                            />
                         </div>
                     </div>
                 ))}
