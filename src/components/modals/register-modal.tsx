@@ -1,21 +1,65 @@
 'use client';
 
 import { useAuthModal } from '@/store/authModalStore';
-import { useState } from 'react';
+
 import { Modal } from './modal';
 import { FiLock, FiMail, FiUser } from 'react-icons/fi';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { InputError } from '../ui/input-error';
+import { authClient } from '@/lib/auth-client';
+import toast from 'react-hot-toast';
+
+const registerSchema = z.object({
+    name: z
+        .string()
+        .trim()
+        .min(2, 'Имя должно быть более, чем 2 символа')
+        .max(50, 'Имя должно быть не более 50 символов'),
+    email: z.email('Пожалуйста, введите правильный email адрес'),
+    password: z
+        .string()
+        .min(8, 'Пароль должен быть более, чем 8 символов')
+        .max(100, 'Пароль слишком длинный!'),
+});
+
+type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export function RegisterModal() {
     const { isRegisterOpen, closeRegister, openLogin } = useAuthModal();
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm<RegisterFormValues>({
+        defaultValues: {
+            name: '',
+            email: '',
+            password: '',
+        },
+        resolver: zodResolver(registerSchema),
+    });
 
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const onSubmit = async (data: RegisterFormValues) => {
+        try {
+            const { error } = await authClient.signUp.email({
+                name: data.name,
+                email: data.email,
+                password: data.password,
+            });
 
-    const handleSubmit = (e: React.SubmitEvent) => {
-        e.preventDefault();
+            if (error) {
+                return toast.error(error.message as string);
+            }
 
-        console.log(name, email, password);
+            toast.success('Регистрация прошла успешно!');
+            reset();
+            closeRegister();
+        } catch (error) {
+            console.error('Неудачная попытка регистрации', error);
+        }
     };
 
     const handleLogin = () => {
@@ -35,7 +79,7 @@ export function RegisterModal() {
                         Присоединяйтесь к нам и начните заказывать уже сегодня!
                     </p>
                 </div>
-                <form className="space-y-4" onSubmit={handleSubmit}>
+                <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
                     <div>
                         <label
                             htmlFor="register-name"
@@ -51,13 +95,13 @@ export function RegisterModal() {
                             <input
                                 id="register-name"
                                 type="text"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                {...register('name')}
                                 placeholder="Введите Ваше полное имя"
                                 required
                                 className="w-full rounded-lg border border-border bg-white py-3 pl-10 pr-4 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
+                        {errors.name && <InputError>{errors.name.message}</InputError>}
                     </div>
                     <div>
                         <label
@@ -74,13 +118,13 @@ export function RegisterModal() {
                             <input
                                 id="register-email"
                                 type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                {...register('email')}
                                 placeholder="Введите адрес электронной почты"
                                 required
                                 className="w-full rounded-lg border border-border bg-white py-3 pl-10 pr-4 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
+                        {errors.email && <InputError>{errors.email.message}</InputError>}
                     </div>
                     <div>
                         <label
@@ -97,19 +141,20 @@ export function RegisterModal() {
                             <input
                                 id="register-password"
                                 type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
+                                {...register('password')}
                                 placeholder="Введите пароль"
                                 required
                                 className="w-full rounded-lg border border-border bg-white py-3 pl-10 pr-4 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
+                        {errors.password && <InputError>{errors.password.message}</InputError>}
                     </div>
                     <button
-                        type="button"
+                        type="submit"
                         className="w-full cursor-pointer rounded-lg bg-primary py-3 font-medium text-white transition hover:bg-primary-hover"
+                        disabled={isSubmitting}
                     >
-                        Создать аккаунт
+                        {isSubmitting ? 'Создаем аккаунт...' : 'Создать аккаунт'}
                     </button>
                     <p className="mt-6 text-center text-sm text-muted">
                         Уже есть аккаунт?{' '}

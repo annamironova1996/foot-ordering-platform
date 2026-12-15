@@ -2,6 +2,7 @@ import { MainBanner } from '@/components/common/main-banner';
 import { FoodCategories } from '@/components/common/food-categories';
 import { Container } from '@/components/layouts/container';
 import { TopDishes } from '@/components/common/top-dishes';
+import { LoginRedirectHandler } from '@/components/auth/login-redirect-handler';
 
 export default function Home() {
     return (
@@ -9,6 +10,7 @@ export default function Home() {
             <MainBanner />
             <FoodCategories />
             <TopDishes />
+            <LoginRedirectHandler />
         </Container>
     );
 }

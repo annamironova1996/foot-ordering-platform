@@ -4,17 +4,56 @@ import { useAuthModal } from '@/store/authModalStore';
 import { useState } from 'react';
 import { Modal } from './modal';
 import { FiLock, FiMail, FiUser } from 'react-icons/fi';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { authClient } from '@/lib/auth-client';
+import toast from 'react-hot-toast';
+import { InputError } from '../ui/input-error';
+
+const loginSchema = z.object({
+    email: z.email('Пожалуйста, введите правильный email адрес'),
+    password: z
+        .string()
+        .min(8, 'Пароль должен быть более, чем 8 символов')
+        .max(100, 'Пароль слишком длинный!'),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 export function LoginModal() {
     const { isLoginOpen, closeLogin, openRegister } = useAuthModal();
 
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm<LoginFormValues>({
+        defaultValues: {
+            email: '',
+            password: '',
+        },
+        resolver: zodResolver(loginSchema),
+    });
 
-    const handleSubmit = (e: React.SubmitEvent) => {
-        e.preventDefault();
+    const onSubmit = async (data: LoginFormValues) => {
+        try {
+            const { error } = await authClient.signIn.email({
+                email: data.email,
+                password: data.password,
+            });
 
-        console.log(email, password);
+            if (error) {
+                return toast.error(error.message as string);
+            }
+
+            toast.success('Успешная авторизация!');
+            reset();
+            closeLogin();
+        } catch (error) {
+            console.error('Неудачная попытка входа', error);
+        }
     };
 
     const handleRegister = () => {
@@ -31,7 +70,7 @@ export function LoginModal() {
                     </div>
                     <h2 className="text-2xl font-semibold text-text">С возвращением!</h2>
                 </div>
-                <form className="space-y-4" onSubmit={handleSubmit}>
+                <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
                     <div>
                         <label
                             htmlFor="login-email"
@@ -47,13 +86,13 @@ export function LoginModal() {
                             <input
                                 id="login-email"
                                 type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                {...register('email')}
                                 placeholder="Введите адрес электронной почты"
                                 required
                                 className="w-full rounded-lg border border-border bg-white py-3 pl-10 pr-4 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
+                        {errors.email && <InputError>{errors.email.message}</InputError>}
                     </div>
                     <div>
                         <label
@@ -70,19 +109,20 @@ export function LoginModal() {
                             <input
                                 id="login-password"
                                 type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
+                                {...register('password')}
                                 placeholder="Введите пароль"
                                 required
                                 className="w-full rounded-lg border border-border bg-white py-3 pl-10 pr-4 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
+                        {errors.password && <InputError>{errors.password.message}</InputError>}
                     </div>
                     <button
-                        type="button"
+                        type="submit"
+                        disabled={isSubmitting}
                         className="w-full cursor-pointer rounded-lg bg-primary py-3 font-medium text-white transition hover:bg-primary-hover"
                     >
-                        Войти
+                        {isSubmitting ? 'Входим...' : 'Войти'}
                     </button>
                     <p className="mt-6 text-center text-sm text-muted">
                         Ещё нет аккаунта?{' '}
