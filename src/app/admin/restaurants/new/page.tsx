@@ -4,6 +4,8 @@ import { ChangeEvent, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FaArrowLeft, FaImage, FaTrash, FaUpload } from 'react-icons/fa';
+import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 
 const cuisines = [
     'Здоровое питание',
@@ -19,18 +21,62 @@ const cuisines = [
 ];
 
 export default function NewRestaurantPage() {
+    const router = useRouter();
     const [image, setImage] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
 
-        if (!file) return;
+        if (!file) {
+            return;
+        }
 
+        setImageFile(file);
         setImage(URL.createObjectURL(file));
     };
 
     const removeImage = () => {
         setImage(null);
+        setImageFile(null);
+    };
+
+    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        if (!imageFile) {
+            toast.error('Изображение ресторана является обязательным полем!');
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            const formData = new FormData(e.currentTarget);
+
+            formData.append('image', imageFile);
+
+            const response = await fetch('/api/restaurant', {
+                method: 'POST',
+                body: formData,
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Неудачная попытка при создании ресторана!');
+            }
+
+            toast.success('Ресторан успешно создан!');
+            router.push('/admin/restaurants');
+        } catch (error) {
+            toast.error(
+                error instanceof Error ? error.message : 'Что-то пошло не так! Попробуйте снова!'
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -51,7 +97,7 @@ export default function NewRestaurantPage() {
                 </p>
             </div>
 
-            <form className="max-w-4xl space-y-6">
+            <form className="max-w-4xl space-y-6" onSubmit={handleSubmit}>
                 <div className="rounded-xl border border-border bg-card">
                     <div className="border-b border-border px-5 py-4">
                         <h2 className="font-semibold text-text">Информация о ресторане</h2>
@@ -64,6 +110,7 @@ export default function NewRestaurantPage() {
                             </label>
 
                             <input
+                                name="name"
                                 id="name"
                                 type="text"
                                 placeholder="Теремок"
@@ -77,6 +124,7 @@ export default function NewRestaurantPage() {
                             </label>
 
                             <select
+                                name="cuisine"
                                 id="cuisine"
                                 defaultValue=""
                                 className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none focus:border-primary"
@@ -95,15 +143,16 @@ export default function NewRestaurantPage() {
 
                         <div>
                             <label htmlFor="deliveryFee" className="text-sm font-medium text-text">
-                                Стоимость доставки
+                                Стоимость доставки (₽)
                             </label>
 
                             <input
+                                name="deliveryFee"
                                 id="deliveryFee"
                                 type="number"
                                 min="0"
                                 step="0.01"
-                                placeholder="2.49"
+                                placeholder="400"
                                 className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none placeholder:text-muted focus:border-primary"
                             />
                         </div>
@@ -114,9 +163,10 @@ export default function NewRestaurantPage() {
                             </label>
 
                             <input
+                                name="deliveryTime"
                                 id="deliveryTime"
                                 type="text"
-                                placeholder="15-25 min"
+                                placeholder="15-25 минут"
                                 className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none placeholder:text-muted focus:border-primary"
                             />
                         </div>
@@ -127,6 +177,7 @@ export default function NewRestaurantPage() {
                             </label>
 
                             <select
+                                name="isOpen"
                                 id="status"
                                 defaultValue="open"
                                 className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none focus:border-primary"
@@ -142,6 +193,7 @@ export default function NewRestaurantPage() {
                             </label>
 
                             <textarea
+                                name="description"
                                 id="description"
                                 rows={4}
                                 placeholder="Кратко опишите ресторан...."
@@ -163,6 +215,7 @@ export default function NewRestaurantPage() {
                             </label>
 
                             <input
+                                name="street"
                                 id="street"
                                 type="text"
                                 placeholder="Тверская улица, 15."
@@ -176,6 +229,7 @@ export default function NewRestaurantPage() {
                             </label>
 
                             <input
+                                name="city"
                                 id="city"
                                 type="text"
                                 placeholder="Москва"
@@ -224,6 +278,7 @@ export default function NewRestaurantPage() {
                                 <span className="mt-1 text-xs">PNG, JPG или WEBP</span>
 
                                 <input
+                                    name="image"
                                     type="file"
                                     accept="image/png,image/jpeg,image/webp"
                                     onChange={handleImageUpload}
@@ -253,10 +308,11 @@ export default function NewRestaurantPage() {
                     </Link>
 
                     <button
+                        disabled={isSubmitting}
                         type="submit"
                         className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
                     >
-                        Добавить ресторан
+                        {isSubmitting ? 'Добавляем ресторан...' : 'Добавить ресторан'}
                     </button>
                 </div>
             </form>

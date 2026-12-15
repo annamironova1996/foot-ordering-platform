@@ -33,9 +33,10 @@ export const restaurant = pgTable(
         deliveryFee: numeric('delivery_fee', {
             precision: 10,
             scale: 2,
+            mode: 'number',
         })
             .notNull()
-            .default('0'),
+            .default(0),
         deliveryTime: text('delivery_time').notNull(),
         city: text('city').notNull(),
         street: text('street').notNull(),
