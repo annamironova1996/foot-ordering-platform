@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { GoPlus } from 'react-icons/go';
 
 type DishCardProps = {
-    id: number;
+    id: string;
     slug: string;
     image: string;
     name: string;
