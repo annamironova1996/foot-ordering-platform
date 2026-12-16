@@ -8,6 +8,7 @@ import { useAuthModal } from '@/store/authModalStore';
 import { authClient } from '@/lib/auth-client';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
+import { InputSearch } from '../ui/input-search';
 
 export function Header() {
     const router = useRouter();
@@ -79,12 +80,7 @@ export function Header() {
                     </nav>
 
                     <div className="hidden xl:flex items-center gap-2 rounded-full border border-border bg-background px-3">
-                        <FiSearch className="text-muted" size={16} />
-                        <input
-                            type="text"
-                            placeholder="Поиск..."
-                            className="w-36 bg-transparent py-2 text-sm outline-none placeholder:text-muted"
-                        />
+                        <InputSearch />
                     </div>
 
                     <button
@@ -175,12 +171,7 @@ export function Header() {
                     </nav>
 
                     <div className="flex items-center gap-2 rounded-full border border-border bg-background px-3">
-                        <FiSearch className="text-muted" size={16} />
-                        <input
-                            type="text"
-                            placeholder="Поиск..."
-                            className="w-36 bg-transparent py-2 text-sm outline-none placeholder:text-muted"
-                        />
+                        <InputSearch />
                     </div>
 
                     <button
