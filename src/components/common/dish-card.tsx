@@ -1,6 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { GoPlus } from 'react-icons/go';
+import { useCartStore } from '@/store/cart-store';
+import toast from 'react-hot-toast';
 
 type DishCardProps = {
     id: string;
@@ -12,6 +16,21 @@ type DishCardProps = {
 };
 
 export function DishCard({ id, slug, image, name, description, price }: DishCardProps) {
+    const addToCart = useCartStore((state) => state.addToCart);
+
+    const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        addToCart({
+            id,
+            name,
+            price,
+            image,
+        });
+
+        toast.success(`${name} добавлен в корзину!`);
+    };
     return (
         <Link
             key={id}
@@ -35,9 +54,13 @@ export function DishCard({ id, slug, image, name, description, price }: DishCard
                 </p>
                 <div className="mt-4 flex items-center justify-between">
                     <span className="text-lg font-bold text-primary">{price.toFixed(2)} ₽</span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-lg text-white transition group-hover:bg-primary-hover">
+                    <button
+                        type="button"
+                        onClick={handleAddToCart}
+                        className="cursor-pointer flex h-8 w-8 items-center justify-center rounded-full bg-primary text-lg text-white transition group-hover:bg-primary-hover"
+                    >
                         <GoPlus size={18} />
-                    </span>
+                    </button>
                 </div>
             </div>
         </Link>

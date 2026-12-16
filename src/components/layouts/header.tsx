@@ -4,18 +4,20 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { FiMenu, FiSearch, FiShoppingBag, FiX } from 'react-icons/fi';
 import { CartSidebar } from '../common/cart-sidebar';
-import { useAuthModal } from '@/store/authModalStore';
+import { useAuthModal } from '@/store/auth-modal-store';
 import { authClient } from '@/lib/auth-client';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { InputSearch } from '../ui/input-search';
+import { useCartStore } from '@/store/cart-store';
 
 export function Header() {
     const router = useRouter();
     const { data: session } = authClient.useSession();
+    const { openLogin } = useAuthModal();
     const [isOpenMenu, setIsOpenMenu] = useState(false);
     const [isOpenCart, setIsOpenCart] = useState(false);
-    const { openLogin } = useAuthModal();
+    const totalItems = useCartStore((state) => state.getTotalItems());
 
     const handleLogout = async () => {
         const { error } = await authClient.signOut();
@@ -92,9 +94,11 @@ export function Header() {
                             size="23"
                             className="text-muted transition hover:text-primary"
                         />
-                        <span className="absolute -right-3 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-medium text-white">
-                            3
-                        </span>
+                        {totalItems > 0 && (
+                            <span className="absolute -right-3 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-medium text-white">
+                                {totalItems}
+                            </span>
+                        )}
                     </button>
 
                     {session ? (
@@ -183,9 +187,11 @@ export function Header() {
                                 size="23"
                                 className="text-muted transition hover:text-primary"
                             />
-                            <span className="absolute -right-3 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-medium text-white">
-                                3
-                            </span>
+                            {totalItems > 0 && (
+                                <span className="absolute -right-3 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-medium text-white">
+                                    {totalItems}
+                                </span>
+                            )}
                         </div>
                         Корзина
                     </button>

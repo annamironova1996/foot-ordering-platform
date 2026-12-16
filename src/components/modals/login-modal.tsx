@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuthModal } from '@/store/authModalStore';
+import { useAuthModal } from '@/store/auth-modal-store';
 import { useState } from 'react';
 import { Modal } from './modal';
 import { FiLock, FiMail, FiUser } from 'react-icons/fi';

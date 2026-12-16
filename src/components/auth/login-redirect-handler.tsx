@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuthModal } from '@/store/authModalStore';
+import { useAuthModal } from '@/store/auth-modal-store';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 

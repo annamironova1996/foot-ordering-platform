@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
+import CartHydration from '@/components/providers/cart-hydration';
 
 const manrope = Manrope({
     variable: '--font-manrope',
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             <body className="min-h-full flex flex-col">
                 {children}
                 <Toaster />
+                <CartHydration />
             </body>
         </html>
     );
