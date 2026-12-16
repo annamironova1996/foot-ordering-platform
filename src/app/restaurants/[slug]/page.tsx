@@ -5,6 +5,7 @@ import { SectionHeader } from '@/components/layouts/section-header';
 import { DishCard } from '@/components/common/dish-card';
 import { getPublicRestaurant } from '@/server-actions/restaurants/get-public-restaurant';
 import { notFound } from 'next/navigation';
+import { RatingForm } from '@/components/common/rating-form';
 
 type RestaurantPageType = {
     params: Promise<{ slug: string }>;
@@ -95,53 +96,7 @@ export default async function RestaurantPage({ params }: RestaurantPageType) {
                     </div>
                 </div>
             </section>
-            <section className="mx-auto mt-12 max-w-7xl pt-10 md:px-16 lg:px-24 xl:px-32">
-                <div className="rounded-xl border border-border bg-white sm:p-8">
-                    <div className="max-w-xl">
-                        <p className="text-sm font-medium text-primary">
-                            Поделитесь своими впечатлениями
-                        </p>
-                        <h2 className="mt-1 text-2xl leading-relaxed text-muted">
-                            Оставьте оценку
-                        </h2>
-                        <p className="mt-2 text-sm leading-relaxed text-muted">
-                            Поделитесь впечатлениями о ресторане Tomato и расскажите другим гостям,
-                            что вы о нём думаете!
-                        </p>
-                        <div className="mt-6 ">
-                            <p className="text-sm font-medium text-text">Ваша оценка</p>
-                            <div className="mt-3 flex items-center gap-2">
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                    <button
-                                        type="button"
-                                        key={star}
-                                        className="text-gray-300 transition hover:scale-110 hover:text-orange-500"
-                                    >
-                                        <FiStar size={28} />
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="mt-6">
-                            <label htmlFor="review" className="text-sm font-medium text-text">
-                                Ваш отзыв
-                            </label>
-                            <textarea
-                                id="review"
-                                rows={4}
-                                placeholder="Поделитесь своими впечатлениями о посещении ресторана"
-                                className="mt-2 w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
-                            />
-                        </div>
-                        <button
-                            type="button"
-                            className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
-                        >
-                            Отправить отзыв
-                        </button>
-                    </div>
-                </div>
-            </section>
+            <RatingForm restaurantId={restaurant.id} />
             {restaurant.reviews.length > 0 && (
                 <section className="mx-auto mt-8 max-w-7xl pb-10 md:px-16 lg:px-24 xl:px-32">
                     <div className="rounded-xl border border-border bg-white sm:p-8">
