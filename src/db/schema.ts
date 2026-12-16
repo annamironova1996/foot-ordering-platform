@@ -210,7 +210,7 @@ export const review = pgTable(
 );
 
 export const restaurantRelations = relations(restaurant, ({ many }) => ({
-    menyItems: many(menuItem),
+    menuItems: many(menuItem),
     reviews: many(review),
 }));
 

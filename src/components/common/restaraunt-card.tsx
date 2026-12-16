@@ -3,14 +3,14 @@ import Image from 'next/image';
 import { FiClock, FiMapPin, FiStar } from 'react-icons/fi';
 
 type RestaurantCardProps = {
-    id: number;
+    id: string;
     slug: string;
     name: string;
     image: string;
     cuisine: string;
     rating: number;
     deliveryTime: string;
-    deliveryFee: string;
+    deliveryFee: number;
     location: string;
     isOpen: boolean;
 };
