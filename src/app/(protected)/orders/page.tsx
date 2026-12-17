@@ -1,135 +1,47 @@
 import { Container } from '@/components/layouts/container';
 import { SectionHeader } from '@/components/layouts/section-header';
-import { FiBox, FiCheckCircle, FiClock, FiTruck } from 'react-icons/fi';
+import { getUserOrders } from '@/server-actions/orders/get-user-orders';
+import Link from 'next/link';
+import { FiBox, FiCheckCircle, FiClock, FiShoppingBag, FiTruck } from 'react-icons/fi';
 
-const orders = [
-    {
-        id: 'ORD-001',
-        orderDate: '10.12.2026',
-        status: 'Доставлен',
-        items: [
-            {
-                product: {
-                    name: 'Бургер с говядиной',
-                },
-                quantity: 2,
-            },
-            {
-                product: {
-                    name: 'Картофель фри',
-                },
-                quantity: 1,
-            },
-        ],
-        address: {
-            firstName: 'Александр',
-            lastName: 'Иванов',
-            street: 'ул. Ленина, 15',
-            city: 'Москва',
-            state: 'Московская область',
-            zipcode: '101000',
-            country: 'Россия',
-        },
-        amount: 1250,
-        paymentType: 'Карта',
-        isPaid: true,
-    },
-    {
-        id: 'ORD-002',
-        orderDate: '11.12.2026',
-        status: 'В пути',
-        items: [
-            {
-                product: {
-                    name: 'Пицца Маргарита',
-                },
-                quantity: 1,
-            },
-            {
-                product: {
-                    name: 'Кола',
-                },
-                quantity: 2,
-            },
-        ],
-        address: {
-            firstName: 'Мария',
-            lastName: 'Смирнова',
-            street: 'ул. Пушкина, 8',
-            city: 'Санкт-Петербург',
-            state: 'Ленинградская область',
-            zipcode: '190000',
-            country: 'Россия',
-        },
-        amount: 1450,
-        paymentType: 'Карта',
-        isPaid: true,
-    },
-    {
-        id: 'ORD-003',
-        orderDate: '12.12.2026',
-        status: 'Обрабатывается',
-        items: [
-            {
-                product: {
-                    name: 'Паста Карбонара',
-                },
-                quantity: 1,
-            },
-            {
-                product: {
-                    name: 'Тирамису',
-                },
-                quantity: 1,
-            },
-        ],
-        address: {
-            firstName: 'Дмитрий',
-            lastName: 'Петров',
-            street: 'ул. Гагарина, 22',
-            city: 'Казань',
-            state: 'Республика Татарстан',
-            zipcode: '420000',
-            country: 'Россия',
-        },
-        amount: 980,
-        paymentType: 'Карта',
-        isPaid: false,
-    },
-    {
-        id: 'ORD-004',
-        orderDate: '12.12.2026',
-        status: 'Обрабатывается',
-        items: [
-            {
-                product: {
-                    name: 'Чизбургер',
-                },
-                quantity: 2,
-            },
-            {
-                product: {
-                    name: 'Молочный коктейль',
-                },
-                quantity: 1,
-            },
-        ],
-        address: {
-            firstName: 'Анна',
-            lastName: 'Кузнецова',
-            street: 'ул. Мира, 10',
-            city: 'Екатеринбург',
-            state: 'Свердловская область',
-            zipcode: '620000',
-            country: 'Россия',
-        },
-        amount: 1100,
-        paymentType: 'Наличные',
-        isPaid: false,
-    },
-];
+export const dynamic = 'force-dynamic';
 
-export default function OrdersPage() {
+const orderStatusLabels = {
+    pending: 'Ожидает подтверждения',
+    preparing: 'Готовится',
+    'out-for-delivery': 'В пути',
+    delivered: 'Доставлен',
+    cancelled: 'Отменён',
+} as const;
+
+export default async function OrdersPage() {
+    const result = await getUserOrders();
+
+    const orders = result.orders;
+
+    if (orders.length === 0) {
+        return (
+            <Container>
+                <div className="flex min-h-[400px] flex-col items-center justify-center">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl">
+                        <FiShoppingBag size={28} />
+                    </div>
+                    <h2 className="mt-5 text-xl font-semibold text-text">У вас пока нет заказов</h2>
+                    <p className="mt-2 max-w-md text-sm leading-6 text-mited text-center">
+                        Вы ещё не оформляли заказов. <br /> Посмотрите наши рестораны и выберите
+                        что-нибудь вкусное!
+                    </p>
+                    <Link
+                        href="/restaurants"
+                        className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
+                    >
+                        <FiShoppingBag size={16} />
+                        Начать покупки
+                    </Link>
+                </div>
+            </Container>
+        );
+    }
     return (
         <Container>
             <section className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-10">
@@ -161,25 +73,28 @@ export default function OrdersPage() {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    {order.status === 'Доставлен' && (
+                                    {order.status === 'delivered' && (
                                         <FiCheckCircle className="text-success" size={15} />
                                     )}
-                                    {order.status === 'В пути' && (
+
+                                    {order.status === 'out-for-delivery' && (
                                         <FiTruck className="text-primary" size={15} />
                                     )}
-                                    {order.status === 'Обрабатывается' && (
+
+                                    {order.status === 'preparing' && (
                                         <FiClock className="text-accent" size={15} />
                                     )}
+
                                     <span
                                         className={`text-sm font-semibold ${
-                                            order.status === 'Доставлен'
+                                            order.status === 'delivered'
                                                 ? 'text-success'
-                                                : order.status === 'В пути'
+                                                : order.status === 'out-for-delivery'
                                                 ? 'text-primary'
                                                 : 'text-accent'
                                         }`}
                                     >
-                                        {order.status}
+                                        {orderStatusLabels[order.status]}
                                     </span>
                                 </div>
                             </div>
@@ -214,12 +129,9 @@ export default function OrdersPage() {
                                         <p className="font-medium text-text">
                                             {order.address.firstName} {order.address.lastName}
                                         </p>
-                                        <p>{order.address.street}</p>
                                         <p>
-                                            {order.address.city}, {order.address.state}{' '}
-                                            {order.address.zipcode}
+                                            {order.address.street}, {order.address.city}
                                         </p>
-                                        <p>{order.address.country}</p>
                                     </div>
                                 </div>
                                 <div>
@@ -229,13 +141,13 @@ export default function OrdersPage() {
                                     <div className="space-y-2 text-sm">
                                         <div className="flex justify-between gap-4">
                                             <span className="text-muted">Итого</span>
-                                            <span className="font-semibold text-text">
-                                                {order.amount.toFixed(2)} ₽
+                                            <span className="font-semibold text-text text-right">
+                                                {order.total} ₽
                                             </span>
                                         </div>
                                         <div className="flex justify-between gap-4">
                                             <span className="text-muted">Способ оплаты</span>
-                                            <span className="font-semibold text-text">
+                                            <span className="font-semibold text-text text-right">
                                                 {order.paymentType}
                                             </span>
                                         </div>
@@ -244,8 +156,8 @@ export default function OrdersPage() {
                                             <span
                                                 className={
                                                     order.isPaid
-                                                        ? 'font-medium text-success'
-                                                        : 'font-medium text-accent'
+                                                        ? 'font-medium text-success text-right'
+                                                        : 'font-medium text-accent text-right'
                                                 }
                                             >
                                                 {order.isPaid ? 'Оплачено' : 'Ожидает оплаты'}
@@ -254,10 +166,10 @@ export default function OrdersPage() {
                                     </div>
                                 </div>
                             </div>
-                            <div className='border-t border-border px-5 py-4'>
-                                <p className='text-sm text-muted'>
-                                    {order.items.length}{" "}
-                                    {order.items.length === 1 ? "товар" : "товаров"} в этом заказе
+                            <div className="border-t border-border px-5 py-4">
+                                <p className="text-sm text-muted">
+                                    {order.items.length}{' '}
+                                    {order.items.length === 1 ? 'товар' : 'товаров'} в этом заказе
                                 </p>
                             </div>
                         </div>
