@@ -125,6 +125,11 @@ export const order = pgTable(
         addressId: text('address_id').references(() => address.id, {
             onDelete: 'set null',
         }),
+        firstName: text('first_name').notNull(),
+        lastName: text('last_name').notNull(),
+        phone: text('phone').notNull(),
+        street: text('street').notNull(),
+        city: text('city').notNull(),
         deliveryNotes: text('delivery_notes'),
         subtotal: numeric('subtotal', {
             precision: 10,

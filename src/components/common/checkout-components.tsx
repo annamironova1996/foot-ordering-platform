@@ -4,8 +4,20 @@ import Image from 'next/image';
 import { Container } from '@/components/layouts/container';
 import { FaMapMarkedAlt, FaMinus, FaMoneyBillWave, FaPlus, FaTrash } from 'react-icons/fa';
 import { useCartStore } from '@/store/cart-store';
+import { getUserAddress } from '@/server-actions/checkout/get-user-address';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { placeOrder } from '@/server-actions/checkout/place-order';
 
-export function CheckoutComponents() {
+interface CheckoutComponentsProps {
+    address: Awaited<ReturnType<typeof getUserAddress>>['address'];
+    email: Awaited<ReturnType<typeof getUserAddress>>['email'];
+}
+
+export function CheckoutComponents({ address, email }: CheckoutComponentsProps) {
+    const router = useRouter();
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const cartItems = useCartStore((state) => state.items);
     const getSubtotal = useCartStore((state) => state.getSubtotal);
     const removeFromCart = useCartStore((state) => state.removeFromCart);
@@ -15,12 +27,52 @@ export function CheckoutComponents() {
     const subtotal = getSubtotal();
 
     const deliveryFee = 0;
-    const tax = subtotal * 0.02;
+    const tax = subtotal * 0.22;
     const total = subtotal + deliveryFee + tax;
+
+    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        if (cartItems.length === 0) {
+            toast.error('Ваша корзина пустая!');
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            const formData = new FormData(e.currentTarget);
+
+            const result = await placeOrder(
+                formData,
+                cartItems.map((item) => ({
+                    id: item.id,
+                    quantity: item.quantity,
+                }))
+            );
+
+            if (!result.success) {
+                toast.error(result.error as string);
+                return;
+            }
+
+            clearCart();
+            toast.success('Ваш заказ успешно оформлен!');
+            router.push('/orders');
+        } catch (error) {
+            console.error('Неуачная попытка при оформлении заказа!');
+            toast.error('Что-то пошло не так! Попробуйте снова!');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
     return (
         <Container className="min-h-screen pb-16">
-            <section className="mx-auto mt-8 grid grid-cols-1 gap-6 md:px-16 lg:grid-cols-[1fr_380px]">
+            <form
+                className="mx-auto mt-8 grid grid-cols-1 gap-6 md:px-16 lg:grid-cols-[1fr_380px]"
+                onSubmit={handleSubmit}
+            >
                 <div className="space-y-6">
                     <div className="rounded-xl border border-border bg-white">
                         <div className="flex items-center gap-3 border-b border-border px-5 py-4">
@@ -41,6 +93,8 @@ export function CheckoutComponents() {
                                     Имя
                                 </label>
                                 <input
+                                    defaultValue={address?.firstName ?? ''}
+                                    name="firstName"
                                     id="firstName"
                                     type="text"
                                     placeholder="Иван"
@@ -52,28 +106,21 @@ export function CheckoutComponents() {
                                     Фамилия
                                 </label>
                                 <input
+                                    defaultValue={address?.lastName ?? ''}
+                                    name="lastName"
                                     id="lastName"
                                     type="text"
                                     placeholder="Иванов"
                                     className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none placeholder:text-muted focus:border-primary"
                                 />
                             </div>
-                            <div>
-                                <label htmlFor="email" className="text-sm font-medium text-text">
-                                    E-mail
-                                </label>
-                                <input
-                                    id="email"
-                                    type="email"
-                                    placeholder="ivanov@mail.ru"
-                                    className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none placeholder:text-muted focus:border-primary"
-                                />
-                            </div>
-                            <div>
+                            <div className="sm:col-span-2">
                                 <label htmlFor="phone" className="text-sm font-medium text-text">
                                     Номер телефона
                                 </label>
                                 <input
+                                    defaultValue={address?.phone ?? ''}
+                                    name="phone"
                                     id="phone"
                                     type="tel"
                                     placeholder="+7 (999) 999-99-99"
@@ -85,6 +132,8 @@ export function CheckoutComponents() {
                                     Улица, дом
                                 </label>
                                 <input
+                                    defaultValue={address?.street ?? ''}
+                                    name="street"
                                     id="street"
                                     type="text"
                                     placeholder="улица Тверская, дом 15"
@@ -96,6 +145,8 @@ export function CheckoutComponents() {
                                     Город
                                 </label>
                                 <input
+                                    defaultValue={address?.city ?? ''}
+                                    name="city"
                                     id="city"
                                     type="text"
                                     placeholder="Москва"
@@ -108,6 +159,7 @@ export function CheckoutComponents() {
                                     <span className="font-normal text-muted">(Необязательно)</span>
                                 </label>
                                 <textarea
+                                    name="notes"
                                     id="notes"
                                     rows={3}
                                     placeholder="Укажите дополнительные пожелания для курьера"
@@ -223,13 +275,14 @@ export function CheckoutComponents() {
                         </div>
                         <button
                             type="submit"
+                            disabled={isSubmitting}
                             className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
                         >
                             Оформить заказ
                         </button>
                     </div>
                 </div>
-            </section>
+            </form>
         </Container>
     );
 }
