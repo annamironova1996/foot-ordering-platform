@@ -1,56 +1,41 @@
+import { OrderStatus } from '@/components/common/order-status';
+import { statusLabels, statusStyles } from '@/constants/order-status';
+import { getOrderByOrderNumber } from '@/server-actions/orders/get-order-by-order-number';
 import Image from 'next/image';
 import Link from 'next/link';
-import { FaArrowLeft, FaCheckCircle, FaClock, FaMapMarkerAlt } from 'react-icons/fa';
 
-const order = {
-    id: 'NF-1001',
+import { FaArrowLeft, FaMapMarkerAlt } from 'react-icons/fa';
 
-    customer: {
-        name: 'Джон Доу',
-        email: 'john@example.com',
-        phone: '+234 801 234 5678',
-    },
-
-    address: {
-        firstName: 'Джон',
-        lastName: 'Доу',
-        street: 'Грин-авеню, 12',
-        city: 'Бенин-Сити',
-        state: 'Эдо',
-        zipcode: '300001',
-        country: 'Нигерия',
-    },
-
-    items: [
-        {
-            id: 1,
-            name: 'Паста Альфредо со сливочным соусом',
-            category: 'Паста',
-            image: '/images/pasta.jpg',
-            price: 12.99,
-            quantity: 1,
-        },
-    ],
-
-    paymentMethod: 'Наличными при получении',
-    paymentStatus: 'Ожидает оплаты',
-    orderStatus: 'Передан курьеру',
-    orderDate: '1 октября 2026',
-    deliveryFee: 2.49,
+type OrderPageProps = {
+    params: Promise<{ orderNumber: string }>;
 };
 
-const statusStyles: Record<string, string> = {
-    Pending: 'bg-yellow-100 text-yellow-700',
-    Preparing: 'bg-blue-100 text-blue-700',
-    'Out for Delivery': 'bg-purple-100 text-purple-700',
-    Delivered: 'bg-green-100 text-green-700',
-};
+export default async function OrderPages({ params }: OrderPageProps) {
+    const { orderNumber } = await params;
 
-export default function OrderPage() {
-    const subtotal = order.items.reduce((total, item) => total + item.price * item.quantity, 0);
+    const result = await getOrderByOrderNumber(orderNumber);
 
-    const tax = subtotal * 0.02;
-    const total = subtotal + tax + order.deliveryFee;
+    if (!result.succes || !result.order) {
+        return (
+            <div className="p-4 sm:p-6 lg:p-8">
+                <Link
+                    href="/admin/orders"
+                    className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-primary"
+                >
+                    <FaArrowLeft size={13} />
+                    Вернуться к заказам
+                </Link>
+                <div className="mt-6 rounded-xl border border-border bg-card p-6">
+                    <h1 className="text-lg font-semibold text-text">Заказ не найден!</h1>
+                    <p className="mt-1 text-sm text-muted">
+                        {result.error ?? 'Заправшиваемый Вами заказ не найден!'}
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
+    const order = result.order;
 
     return (
         <div className="p-4 sm:p-6 lg:p-8">
@@ -65,7 +50,9 @@ export default function OrderPage() {
 
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-semibold text-text">Заказ {order.id}</h1>
+                        <h1 className="text-2xl font-semibold text-text">
+                            Заказ {order.orderNumber}
+                        </h1>
 
                         <p className="mt-1 text-sm text-muted">
                             Дата оформления заказа {order.orderDate}
@@ -77,7 +64,7 @@ export default function OrderPage() {
                             statusStyles[order.orderStatus]
                         }`}
                     >
-                        {order.orderStatus}
+                        {statusLabels[order.orderStatus]}
                     </span>
                 </div>
             </div>
@@ -172,13 +159,9 @@ export default function OrderPage() {
                                 {order.address.firstName} {order.address.lastName}
                             </p>
 
-                            <p className="mt-1">{order.address.street}</p>
-
-                            <p>
-                                {order.address.city}, {order.address.state} {order.address.zipcode}
+                            <p className="mt-1">
+                                {order.address.street}, {order.address.city}
                             </p>
-
-                            <p>{order.address.country}</p>
                         </div>
                     </div>
                 </div>
@@ -192,7 +175,7 @@ export default function OrderPage() {
                         <div className="space-y-3 p-5 text-sm">
                             <div className="flex justify-between text-muted">
                                 <span>Сумма заказа</span>
-                                <span>{subtotal.toFixed(2)} ₽</span>
+                                <span>{order.subtotal.toFixed(2)} ₽</span>
                             </div>
 
                             <div className="flex justify-between text-muted">
@@ -203,14 +186,14 @@ export default function OrderPage() {
 
                             <div className="flex justify-between text-muted">
                                 <span>Налог (2%)</span>
-                                <span>{tax.toFixed(2)} ₽</span>
+                                <span>{order.tax.toFixed(2)} ₽</span>
                             </div>
 
                             <div className="my-4 border-t border-border" />
 
                             <div className="flex justify-between text-base font-semibold text-text">
                                 <span>Итого</span>
-                                <span>{total.toFixed(2)} ₽</span>
+                                <span>{order.total.toFixed(2)} ₽</span>
                             </div>
                         </div>
                     </div>
@@ -234,12 +217,12 @@ export default function OrderPage() {
 
                                 <span
                                     className={`rounded-full px-3 py-1 text-xs font-medium ${
-                                        order.paymentStatus === 'Paid'
+                                        order.paymentStatus === 'paid'
                                             ? 'bg-green-100 text-green-700'
                                             : 'bg-yellow-100 text-yellow-700'
                                     }`}
                                 >
-                                    {order.paymentStatus}
+                                    {statusLabels[order.paymentStatus]}
                                 </span>
                             </div>
 
@@ -249,48 +232,7 @@ export default function OrderPage() {
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-border bg-card">
-                        <div className="border-b border-border px-5 py-4">
-                            <h2 className="font-semibold text-text">Статус заказа</h2>
-                        </div>
-
-                        <div className="p-5">
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF1E8] text-primary">
-                                    {order.orderStatus === 'Delivered' ? (
-                                        <FaCheckCircle size={16} />
-                                    ) : (
-                                        <FaClock size={16} />
-                                    )}
-                                </div>
-
-                                <div>
-                                    <p className="text-sm font-medium text-text">
-                                        {order.orderStatus}
-                                    </p>
-
-                                    <p className="text-xs text-muted">Текущий статус заказа</p>
-                                </div>
-                            </div>
-
-                            <select
-                                defaultValue={order.orderStatus}
-                                className="mt-5 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
-                            >
-                                <option>Ожидает подтверждения</option>
-                                <option>Готовится</option>
-                                <option>Передан курьеру</option>
-                                <option>Доставлен</option>
-                            </select>
-
-                            <button
-                                type="button"
-                                className="mt-3 w-full rounded-lg bg-primary py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
-                            >
-                                Обновить статус
-                            </button>
-                        </div>
-                    </div>
+                    <OrderStatus orderNumber={order.orderNumber} currentStatus={order.orderStatus} />
                 </div>
             </div>
         </div>

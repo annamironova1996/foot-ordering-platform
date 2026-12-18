@@ -1,74 +1,14 @@
-'use client';
-
+import { statusLabels, statusStyles } from '@/constants/order-status';
+import { getAllOrders } from '@/server-actions/orders/get-all-orders';
 import Link from 'next/link';
 import { FaBoxOpen } from 'react-icons/fa';
 
-const orders = [
-    {
-        id: 'NF-1001',
-        customer: 'Джон Доу',
-        email: 'john@example.com',
-        restaurant: 'Фреш Боул',
-        items: 3,
-        amount: 42.5,
-        paymentMethod: 'Картой',
-        status: 'Доставлен',
-        orderDate: '1 октября 2026',
-    },
-    {
-        id: 'NF-1002',
-        customer: 'Сара Уильямс',
-        email: 'sarah@example.com',
-        restaurant: 'Паста Корнер',
-        items: 5,
-        amount: 67.25,
-        paymentMethod: 'Наличными при получении',
-        status: 'Готовится',
-        orderDate: '1 октября 2026',
-    },
-    {
-        id: 'NF-1003',
-        customer: 'Майкл Браун',
-        email: 'michael@example.com',
-        restaurant: 'Голден Вок',
-        items: 2,
-        amount: 24.99,
-        paymentMethod: 'Картой',
-        status: 'Передан курьеру',
-        orderDate: '30 сентября 2026',
-    },
-    {
-        id: 'NF-1004',
-        customer: 'Эмили Джонсон',
-        email: 'emily@example.com',
-        restaurant: 'Сладкие соблазны',
-        items: 4,
-        amount: 39.75,
-        paymentMethod: 'Наличными при получении',
-        status: 'Ожидает подтверждения',
-        orderDate: '30 сентября 2026',
-    },
-    {
-        id: 'NF-1005',
-        customer: 'Дэвид Уилсон',
-        email: 'david@example.com',
-        restaurant: 'Фреш Боул',
-        items: 4,
-        amount: 51.4,
-        paymentMethod: 'Картой',
-        status: 'Доставлен',
-        orderDate: '29 сентября 2026',
-    },
-];
+export const dynamic = 'force-dynamic';
 
-const statusStyles: Record<string, string> = {
-    Pending: 'bg-yellow-100 text-yellow-700',
-    Preparing: 'bg-blue-100 text-blue-700',
-    'Out for Delivery': 'bg-purple-100 text-purple-700',
-    Delivered: 'bg-green-100 text-green-700',
-};
+export default async function OrdersPage() {
+    const result = await getAllOrders();
 
-export default function OrdersPage() {
+    const orders = result.orders;
     return (
         <div className="p-4 sm:p-6 lg:p-8">
             <div className="mb-6">
@@ -80,7 +20,7 @@ export default function OrdersPage() {
             </div>
 
             <div className="overflow-hidden rounded-xl border border-border bg-card">
-                <div className="hidden lg:grid grid-cols-[1.1fr_1.4fr_1.3fr_0.8fr_0.9fr_1.2fr_1fr_1fr] gap-4 border-b border-border bg-background px-5 py-4 text-sm font-medium text-muted">
+                <div className="hidden lg:grid grid-cols-[1.1fr_1.4fr_1.3fr_0.8fr_0.9fr_1.2fr_1fr] gap-4 border-b border-border bg-background px-5 py-4 text-sm font-medium text-muted">
                     <p>Номер заказа</p>
                     <p>Клиент</p>
                     <p>Ресторан</p>
@@ -93,7 +33,7 @@ export default function OrdersPage() {
                 <div className="divide-y divide-border">
                     {orders.map((order) => (
                         <div key={order.id} className="px-5 py-5 transition hover:bg-background">
-                            <div className="hidden lg:grid grid-cols-[1.1fr_1.4fr_1.3fr_0.8fr_0.9fr_1.2fr_1fr_1fr] items-center gap-4 text-sm">
+                            <div className="hidden lg:grid grid-cols-[1.1fr_1.4fr_1.3fr_0.8fr_0.9fr_1.2fr_1fr] items-center gap-4 text-sm">
                                 <p className="font-medium text-text">{order.id}</p>
 
                                 <div>
@@ -104,16 +44,16 @@ export default function OrdersPage() {
 
                                 <p className="text-muted">{order.restaurant}</p>
 
-                                <p className="text-muted">
-                                    {order.items} {order.items === 1 ? 'item' : 'items'}
-                                </p>
+                                <p className="text-muted">{order.items} шт.</p>
 
-                                <p className="font-medium text-text">${order.amount.toFixed(2)}</p>
+                                <p className="font-medium text-text">{order.amount.toFixed(2)} ₽</p>
 
                                 <span
-                                    className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[order.status]}`}
+                                    className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
+                                        statusStyles[order.status]
+                                    }`}
                                 >
-                                    {order.status}
+                                    {statusLabels[order.status]}
                                 </span>
 
                                 <Link
@@ -143,7 +83,7 @@ export default function OrdersPage() {
                                             statusStyles[order.status]
                                         }`}
                                     >
-                                        {order.status}
+                                        {statusLabels[order.status]}
                                     </span>
                                 </div>
 
@@ -159,7 +99,9 @@ export default function OrdersPage() {
                                     <div>
                                         <p className="text-xs text-muted">Товары</p>
 
-                                        <p className="mt-1 font-medium text-text">{order.items}</p>
+                                        <p className="mt-1 font-medium text-text">
+                                            {order.items} шт.
+                                        </p>
                                     </div>
 
                                     <div>
