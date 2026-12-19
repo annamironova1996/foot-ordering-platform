@@ -3,7 +3,7 @@ import { menuCategories } from '@/constants/menu-categories';
 import { getMenuItems } from '@/server-actions/menu/get-menu-items';
 import Image from 'next/image';
 import Link from 'next/link';
-import { FiPlus, FiTrash2 } from 'react-icons/fi';
+import { FiPlus } from 'react-icons/fi';
 
 export const dynamic = 'force-dynamic';
 

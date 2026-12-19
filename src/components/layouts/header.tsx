@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { FiMenu, FiSearch, FiShoppingBag, FiX } from 'react-icons/fi';
+import { FiMenu, FiShoppingBag, FiX } from 'react-icons/fi';
 import { CartSidebar } from '../common/cart-sidebar';
 import { useAuthModal } from '@/store/auth-modal-store';
 import { authClient } from '@/lib/auth-client';

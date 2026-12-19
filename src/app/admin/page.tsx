@@ -1,22 +1,6 @@
-import { FiBox, FiShoppingBag, FiHome } from 'react-icons/fi';
-
-const stats = [
-    {
-        title: 'Всего ресторанов',
-        value: '48',
-        icon: FiHome,
-    },
-    {
-        title: 'Всего заказов',
-        value: '3,642',
-        icon: FiShoppingBag,
-    },
-    {
-        title: 'Всего блюд в меню',
-        value: '286',
-        icon: FiBox,
-    },
-];
+import { DashboardStats } from '@/components/common/dashboard-stats';
+import { DashboardStatsSkeleton } from '@/components/loading/skeletons/dashboard-stats-skeleton';
+import { Suspense } from 'react';
 
 export default function Dashboard() {
     return (
@@ -31,31 +15,9 @@ export default function Dashboard() {
                     платформы заказа еды
                 </p>
             </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {stats.map((stat) => {
-                    const Icon = stat.icon;
-
-                    return (
-                        <div
-                            key={stat.title}
-                            className="rounded-xl border border-border bg-card p-5"
-                        >
-                            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#FFF1E8] text-primary">
-                                <Icon size={22} />
-                            </div>
-
-                            <div className="mt-5">
-                                <p className="text-sm text-muted">{stat.title}</p>
-
-                                <h2 className="mt-1 text-2xl font-semibold text-text">
-                                    {stat.value}
-                                </h2>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
+            <Suspense fallback={<DashboardStatsSkeleton />}>
+                <DashboardStats />
+            </Suspense>
         </div>
     );
 }

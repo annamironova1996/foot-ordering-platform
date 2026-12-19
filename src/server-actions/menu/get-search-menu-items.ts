@@ -1,5 +1,7 @@
+'use server';
+
 import { db } from '@/db/db';
-import { menuItem, restaurant } from '@/db/schema';
+import { menuItem } from '@/db/schema';
 import { desc, ilike, or } from 'drizzle-orm';
 
 export async function getSearchMenuItems(search: string) {

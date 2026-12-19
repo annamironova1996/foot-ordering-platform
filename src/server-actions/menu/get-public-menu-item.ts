@@ -1,5 +1,7 @@
+'use server';
+
 import { db } from '@/db/db';
-import { menuItem, restaurant } from '@/db/schema';
+import { menuItem } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 export async function getPublicMenuItem(slug: string) {

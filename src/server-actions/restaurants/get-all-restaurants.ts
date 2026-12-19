@@ -1,3 +1,5 @@
+'use server';
+
 import { getRestaurants } from '@/services/get-restaurants';
 import { requireAdmin } from '../auth/require-admin';
 

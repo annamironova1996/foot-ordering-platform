@@ -1,3 +1,5 @@
+'use server';
+
 import { getRestaurants } from '@/services/get-restaurants';
 
 export async function getPublicRestaurants() {

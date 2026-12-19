@@ -1,3 +1,5 @@
+'use server';
+
 import { db } from '@/db/db';
 import { menuItem } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';

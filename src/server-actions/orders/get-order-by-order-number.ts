@@ -3,7 +3,7 @@
 import { db } from '@/db/db';
 import { requireAdmin } from '../auth/require-admin';
 import { eq } from 'drizzle-orm';
-import { order, paymentStatusEnum } from '@/db/schema';
+import { order } from '@/db/schema';
 
 export async function getOrderByOrderNumber(orderNumber: string) {
     try {

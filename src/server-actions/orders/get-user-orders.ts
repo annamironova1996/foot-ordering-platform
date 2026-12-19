@@ -1,3 +1,5 @@
+'use server';
+
 import { db } from '@/db/db';
 import { getCurrentUser } from '../auth/get-current-user';
 import { desc, eq } from 'drizzle-orm';

@@ -29,8 +29,6 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
             ? 'Все блюда'
             : menuCategories.find((item) => item.slug === selectedCategory)?.name ?? 'Все блюда';
 
-    console.log('Selected category:', category);
-    console.log('Fetched menu items:', menuItems);
     return (
         <Container className="min-h-screen pb-16">
             <section className="mx-auto max-w-3xl px-6 pt-10 text-center">
@@ -74,7 +72,7 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
             {menuItems.length > 0 ? (
                 <section className="mx-auto mt-8 max-w-7xl px-6">
                     <SectionHeader
-                        title={'Все блюда'}
+                        title={selectedCategoryLabel}
                         subtitle={`${menuItems.length} вкусных блюд`}
                     />
 

@@ -1,6 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import { GoPlus } from 'react-icons/go';
 import { SectionHeader } from '../layouts/section-header';
 import { DishCard } from './dish-card';
 import { getTopDishes } from '@/server-actions/menu/get-top-dishes';

@@ -12,10 +12,9 @@ import { placeOrder } from '@/server-actions/checkout/place-order';
 
 interface CheckoutComponentsProps {
     address: Awaited<ReturnType<typeof getUserAddress>>['address'];
-    email: Awaited<ReturnType<typeof getUserAddress>>['email'];
 }
 
-export function CheckoutComponents({ address, email }: CheckoutComponentsProps) {
+export function CheckoutComponents({ address }: CheckoutComponentsProps) {
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const cartItems = useCartStore((state) => state.items);
@@ -60,7 +59,7 @@ export function CheckoutComponents({ address, email }: CheckoutComponentsProps) 
             toast.success('Ваш заказ успешно оформлен!');
             router.push('/orders');
         } catch (error) {
-            console.error('Неуачная попытка при оформлении заказа!');
+            console.error('Неуачная попытка при оформлении заказа!', error);
             toast.error('Что-то пошло не так! Попробуйте снова!');
         } finally {
             setIsSubmitting(false);
