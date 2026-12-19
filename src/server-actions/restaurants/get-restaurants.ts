@@ -2,9 +2,20 @@
 
 import { db } from '@/db/db';
 import { restaurant } from '@/db/schema';
-import { desc } from 'drizzle-orm';
+import { count, desc } from 'drizzle-orm';
+import { PAGE_SIZE } from '@/constants/pagination';
 
-export async function getRestaurants() {
+export async function getRestaurants(page: number = 1) {
+    const totalResult = await db.select({ count: count() }).from(restaurant);
+
+    const totalItems = totalResult[0].count;
+    const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+
+    const currentPage = Math.min(
+        Math.max(1, Number.isInteger(page) ? page : 1),
+        Math.max(1, totalPages)
+    );
+
     const data = await db.query.restaurant.findMany({
         columns: {
             id: true,
@@ -26,9 +37,11 @@ export async function getRestaurants() {
             },
         },
         orderBy: desc(restaurant.createdAt),
+        limit: PAGE_SIZE,
+        offset: (currentPage - 1) * PAGE_SIZE,
     });
 
-    return data.map((restaurant) => {
+    const formattedRestaurants = data.map((restaurant) => {
         const ratings = restaurant.reviews.map((review) => review.rating);
 
         const averageRating =
@@ -49,4 +62,14 @@ export async function getRestaurants() {
             isOpen: restaurant.isOpen,
         };
     });
+
+    return {
+        restaurants: formattedRestaurants,
+        pagination: {
+            currentPage,
+            totalPages,
+            totalItems,
+            pageSize: PAGE_SIZE,
+        },
+    };
 }

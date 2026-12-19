@@ -1,14 +1,15 @@
 'use server';
 
+import { PAGE_SIZE } from '@/constants/pagination';
 import { getRestaurants } from '@/server-actions/restaurants/get-restaurants';
 
-export async function getPublicRestaurants() {
+export async function getPublicRestaurants(page: number = 1) {
     try {
-        const restaurants = await getRestaurants();
+        const result = await getRestaurants(page);
 
         return {
             success: true,
-            restaurants,
+            ...result,
         };
     } catch (error) {
         console.error('Неудачная попытка при получении ресторанов', error);
@@ -16,6 +17,12 @@ export async function getPublicRestaurants() {
         return {
             success: false,
             restaurants: [],
+            pagination: {
+                currentPage: 1,
+                totalPages: 0,
+                totalItems: 0,
+                pageSize: PAGE_SIZE,
+            },
             message: 'Неудачная попытка при получении ресторанов',
         };
     }
