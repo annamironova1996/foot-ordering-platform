@@ -1,4 +1,4 @@
-import { DashboardStats } from '@/components/common/dashboard-stats';
+import { DashboardStats } from '@/components/admin/dashboard-stats';
 import { DashboardStatsSkeleton } from '@/components/loading/skeletons/dashboard-stats-skeleton';
 import { Suspense } from 'react';
 

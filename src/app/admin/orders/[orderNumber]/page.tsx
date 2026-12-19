@@ -1,4 +1,4 @@
-import { OrderStatus } from '@/components/common/order-status';
+import { OrderStatus } from '@/components/admin/order-status';
 import { statusLabels, statusStyles } from '@/constants/order-status';
 import { getOrderByOrderNumber } from '@/server-actions/orders/get-order-by-order-number';
 import Image from 'next/image';

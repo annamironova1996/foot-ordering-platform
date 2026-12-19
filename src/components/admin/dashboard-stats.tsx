@@ -1,4 +1,4 @@
-import { StatsCard } from '@/components/common/stats-card';
+import { StatsCard } from '@/components/admin/stats-card';
 import { getDashboardStats } from '@/server-actions/dashboard/get-dashboard-stats';
 import { FiBox, FiShoppingBag, FiHome } from 'react-icons/fi';
 
