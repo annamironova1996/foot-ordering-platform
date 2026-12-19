@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @theme {
     --font-sans: var(--font-manrope);
@@ -19,4 +21,16 @@
 
     --color-success: #22c55e;
     --color-error: #ef4444;
+
+    --color-input: #e5e7eb;
+    --color-ring: #ff6347;
+
+    --color-popover: #ffffff;
+    --color-popover-foreground: #171717;
+
+    --color-muted-foreground: #737373;
+
+    --color-accent-foreground: #171717;
+
+    --color-destructive: #ef4444;
 }

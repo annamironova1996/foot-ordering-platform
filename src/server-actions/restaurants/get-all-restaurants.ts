@@ -1,6 +1,6 @@
 'use server';
 
-import { getRestaurants } from '@/services/get-restaurants';
+import { getRestaurants } from '@/server-actions/restaurants/get-restaurants';
 import { requireAdmin } from '../auth/require-admin';
 
 export async function getAllRestaurants() {

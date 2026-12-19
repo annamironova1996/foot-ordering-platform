@@ -7,9 +7,18 @@ import { useRouter } from 'next/navigation';
 import { ChangeEvent, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiImage, FiTrash2, FiUploadCloud } from 'react-icons/fi';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { finalizePrice, formatPrice } from '@/services/format-price';
 
 export default function AddMenuItem() {
     const router = useRouter();
+    const [price, setPrice] = useState('');
     const [image, setImage] = useState<string | null>(null);
     const [imageFile, setImageFile] = useState<null | File>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,7 +59,17 @@ export default function AddMenuItem() {
         try {
             const formData = new FormData(e.currentTarget);
 
-            formData.append('image', imageFile);
+            formData.set('image', imageFile);
+
+            const normalizedPrice = price.replace(/\s/g, '').replace(',', '.');
+
+            const [integerPart, decimalPart = ''] = normalizedPrice.split('.');
+
+            const formattedPrice = `${integerPart || '0'}.${decimalPart
+                .padEnd(2, '0')
+                .slice(0, 2)}`;
+
+            formData.set('price', formattedPrice);
 
             const response = await fetch('/api/menu-item', {
                 method: 'POST',
@@ -118,21 +137,26 @@ export default function AddMenuItem() {
                     <div>
                         <label className="mb-2 block text-sm font-medium text-text">Ресторан</label>
 
-                        <select
+                        <Select
                             name="restaurantId"
-                            defaultValue=""
-                            className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
+                            required
+                            items={restaurants.map((restaurant) => ({
+                                value: restaurant.id,
+                                label: restaurant.name,
+                            }))}
                         >
-                            <option value="" disabled>
-                                Выберите ресторан
-                            </option>
+                            <SelectTrigger className="h-12 w-full rounded-lg border-border bg-white px-4 text-sm shadow-none focus:ring-primary">
+                                <SelectValue placeholder="Выберите ресторан" />
+                            </SelectTrigger>
 
-                            {restaurants.map((restaurant) => (
-                                <option key={restaurant.id} value={restaurant.id}>
-                                    {restaurant.name}
-                                </option>
-                            ))}
-                        </select>
+                            <SelectContent>
+                                {restaurants.map((restaurant) => (
+                                    <SelectItem key={restaurant.id} value={restaurant.id}>
+                                        {restaurant.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     <div>
@@ -140,74 +164,96 @@ export default function AddMenuItem() {
                             Категория
                         </label>
 
-                        <select
+                        <Select
                             name="category"
-                            defaultValue=""
-                            className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
+                            required
+                            items={menuCategories.map((category) => ({
+                                value: category.slug,
+                                label: category.name,
+                            }))}
                         >
-                            <option value="" disabled>
-                                Выберите категорию
-                            </option>
+                            <SelectTrigger className="h-12 w-full rounded-lg border-border bg-white px-4 text-sm shadow-none focus:ring-primary">
+                                <SelectValue placeholder="Выберите категорию" />
+                            </SelectTrigger>
 
-                            {menuCategories.map((category) => (
-                                <option key={category.slug} value={category.slug}>
-                                    {category.name}
-                                </option>
-                            ))}
-                        </select>
+                            <SelectContent>
+                                {menuCategories.map((category) => (
+                                    <SelectItem key={category.slug} value={category.slug}>
+                                        {category.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     <div>
                         <label className="mb-2 block text-sm font-medium text-text">Цена</label>
 
                         <div className="flex overflow-hidden rounded-lg border border-border focus-within:border-primary">
+                            <input
+                                name="price"
+                                type="text"
+                                inputMode="decimal"
+                                value={price}
+                                onChange={(e) => setPrice(formatPrice(e.target.value))}
+                                onBlur={() => setPrice(finalizePrice(price))}
+                                placeholder="0,00"
+                                className="w-full bg-white px-3 py-3 text-sm outline-none"
+                            />
                             <span className="flex items-center bg-background px-4 text-sm text-muted">
                                 ₽
                             </span>
-
-                            <input
-                                name="price"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                placeholder="0.00"
-                                className="w-full bg-white px-3 py-3 text-sm outline-none"
-                            />
                         </div>
                     </div>
 
                     <div>
                         <label className="mb-2 block text-sm font-medium text-text">Наличие</label>
 
-                        <select
+                        <Select
                             name="available"
-                            defaultValue="available"
-                            className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
+                            defaultValue="true"
+                            items={[
+                                { value: 'true', label: 'В наличии' },
+                                { value: 'false', label: 'Нет в наличии' },
+                            ]}
                         >
-                            <option value="true">В наличии</option>
+                            <SelectTrigger className="h-12 w-full rounded-lg border-border bg-white px-4 text-sm shadow-none focus:ring-primary">
+                                <SelectValue />
+                            </SelectTrigger>
 
-                            <option value="false">Нет в наличии</option>
-                        </select>
+                            <SelectContent>
+                                <SelectItem value="true">В наличии</SelectItem>
+                                <SelectItem value="false">Нет в наличии</SelectItem>
+                            </SelectContent>
+                        </Select>
 
                         <p className="mt-1.5 text-xs text-muted">
                             Отметьте блюдо как недоступное, если в данный момент его нельзя заказать
                         </p>
                     </div>
 
-                    <div className='md:col-span-2'>
+                    <div className="md:col-span-2">
                         <label className="mb-2 block text-sm font-medium text-text">
                             Популярное блюдо
                         </label>
 
-                        <select
+                        <Select
                             name="topDish"
-                            defaultValue="topDish"
-                            className="w-full rounded-lg border border-border bg-white px-4 py-3 text-sm outline-none transition focus:border-primary"
+                            defaultValue="false"
+                            items={[
+                                { value: 'true', label: 'Да' },
+                                { value: 'false', label: 'Нет' },
+                            ]}
                         >
-                            <option value="true">Да</option>
+                            <SelectTrigger className="h-12 w-full rounded-lg border-border bg-white px-4 text-sm shadow-none focus:ring-primary">
+                                <SelectValue />
+                            </SelectTrigger>
 
-                            <option value="false">Нет</option>
-                        </select>
+                            <SelectContent>
+                                <SelectItem value="true">Да</SelectItem>
+                                <SelectItem value="false">Нет</SelectItem>
+                            </SelectContent>
+                        </Select>
 
                         <p className="mt-1.5 text-xs text-muted">
                             Отметьте это блюдо как популярное, чтобы выделить его среди остальных.
