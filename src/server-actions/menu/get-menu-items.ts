@@ -1,13 +1,15 @@
 'use server';
 
+import { PAGE_SIZE } from '@/constants/pagination';
 import { db } from '@/db/db';
 import { menuItem } from '@/db/schema';
 import { count, desc } from 'drizzle-orm';
-
-const PAGE_SIZE = 10;
+import { requireAdmin } from '../auth/require-admin';
 
 export async function getMenuItems(page: number = 1) {
     try {
+        await requireAdmin();
+
         const totalResult = await db.select({ count: count() }).from(menuItem);
 
         const totalItems = totalResult[0].count;

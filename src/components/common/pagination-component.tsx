@@ -4,9 +4,14 @@ import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 type PaginationComponentProps = {
     currentPage: number;
     totalPages: number;
+    linkUrl: string;
 };
 
-export function PaginationComponent({ currentPage, totalPages }: PaginationComponentProps) {
+export function PaginationComponent({
+    currentPage,
+    totalPages,
+    linkUrl,
+}: PaginationComponentProps) {
     if (totalPages <= 1) return null;
 
     const getPages = () => {
@@ -40,7 +45,7 @@ export function PaginationComponent({ currentPage, totalPages }: PaginationCompo
             <div className="flex items-center gap-2">
                 {currentPage > 1 ? (
                     <Link
-                        href={`/admin/menu?page=${currentPage - 1}`}
+                        href={`${linkUrl}?page=${currentPage - 1}`}
                         className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text bg-white transition hover:bg-background"
                         aria-label="Предыдущая страница"
                     >
@@ -54,14 +59,17 @@ export function PaginationComponent({ currentPage, totalPages }: PaginationCompo
 
                 {pages.map((page, index) =>
                     page === '...' ? (
-                        <span key={`dots-${index}`} className="px-1 bg-white text-muted">
+                        <span
+                            key={`dots-${index}`}
+                            className="flex h-9 w-9 items-center justify-center rounded-lg border text-sm border-border bg-white text-muted"
+                        >
                             ...
                         </span>
                     ) : (
                         <Link
                             key={page}
-                            href={`/admin/menu?page=${page}`}
-                            className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm transition ${
+                            href={`${linkUrl}?page=${page}`}
+                            className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm  transition ${
                                 currentPage === page
                                     ? 'border-primary bg-primary text-white'
                                     : 'border-border bg-white text-text hover:bg-background'
@@ -75,7 +83,7 @@ export function PaginationComponent({ currentPage, totalPages }: PaginationCompo
 
                 {currentPage < totalPages ? (
                     <Link
-                        href={`/admin/menu?page=${currentPage + 1}`}
+                        href={`${linkUrl}?page=${currentPage + 1}`}
                         className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text bg-white transition hover:bg-background"
                         aria-label="Следующая страница"
                     >

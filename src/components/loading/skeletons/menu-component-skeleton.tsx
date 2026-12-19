@@ -1,6 +1,5 @@
-import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-
-const skeletonItems = Array.from({ length: 10 });
+import { PAGE_SIZE } from '@/constants/pagination';
+import { PaginationSkeleton } from './pagination-skeleton';
 
 export function MenuComponentSkeleton() {
     return (
@@ -30,7 +29,7 @@ export function MenuComponentSkeleton() {
                         </thead>
 
                         <tbody>
-                            {skeletonItems.map((_, index) => (
+                            {Array.from({ length: PAGE_SIZE }).map((_, index) => (
                                 <tr key={index} className="border-b border-border last:border-0">
                                     <td className="px-5 py-4">
                                         <div className="flex items-center gap-3">
@@ -65,7 +64,7 @@ export function MenuComponentSkeleton() {
                 </div>
 
                 <div className="divide-y divide-border md:hidden">
-                    {skeletonItems.slice(0, 5).map((_, index) => (
+                    {Array.from({ length: PAGE_SIZE }).map((_, index) => (
                         <div key={index} className="p-4">
                             <div className="flex items-start gap-3">
                                 <div className="h-16 w-16 shrink-0 rounded-lg bg-gray-100" />
@@ -88,28 +87,7 @@ export function MenuComponentSkeleton() {
                 </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border px-5 py-4">
-                <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border">
-                        <FiChevronLeft className="text-gray-100" size={18} />
-                    </div>
-
-                    {Array.from({ length: 4 }).map((_, index) => (
-                        <div
-                            key={index}
-                            className="h-9 w-9 rounded-lg border border-border bg-gray-100"
-                        />
-                    ))}
-
-                    <div className="h-4 w-5 rounded bg-gray-100" />
-
-                    <div className="h-9 w-9 rounded-lg border border-border bg-gray-100" />
-
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border">
-                        <FiChevronRight className="text-gray-100" size={18} />
-                    </div>
-                </div>
-            </div>
+            <PaginationSkeleton />
         </div>
     );
 }

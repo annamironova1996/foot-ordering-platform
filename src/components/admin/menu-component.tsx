@@ -173,6 +173,7 @@ export async function MenuComponent({ currentPage }: MenuComponentProps) {
             <PaginationComponent
                 currentPage={pagination.currentPage}
                 totalPages={pagination.totalPages}
+                linkUrl="/admin/menu"
             />
         </>
     );
