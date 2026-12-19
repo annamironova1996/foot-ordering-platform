@@ -1,11 +1,18 @@
 'use client';
 
-import { statusLabels } from '@/constants/order-status';
-import { updateOrderStatus } from '@/server-actions/orders/update-order-status';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { statusLabels } from '@/constants/order-status';
+import { updateOrderStatus } from '@/server-actions/orders/update-order-status';
 import toast from 'react-hot-toast';
 import { FaCheckCircle, FaClock } from 'react-icons/fa';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 type OrderStatusProps = {
     orderNumber: string;
@@ -58,17 +65,32 @@ export function OrderStatus({ orderNumber, currentStatus }: OrderStatusProps) {
                     </div>
                 </div>
 
-                <select
+                <Select
                     value={status}
-                    onChange={(e) => setStatus(e.target.value)}
+                    onValueChange={(value) => {
+                        if (value !== null) {
+                            setStatus(value);
+                        }
+                    }}
                     disabled={isUpdating}
-                    className="mt-5 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
+                    items={[
+                        { value: 'pending', label: 'Ожидает подтверждения' },
+                        { value: 'preparing', label: 'Готовится' },
+                        { value: 'out-for-delivery', label: 'В пути' },
+                        { value: 'delivered', label: 'Доставлен' },
+                    ]}
                 >
-                    <option value="pending">Ожидает подтверждения</option>
-                    <option value="preparing">Готовится</option>
-                    <option value="out-for-delivery">В пути</option>
-                    <option value="delivered">Доставлен</option>
-                </select>
+                    <SelectTrigger className="mt-5 h-12 w-full rounded-lg border-border bg-white px-4 text-sm shadow-none focus:ring-primary">
+                        <SelectValue placeholder="Выберите статус" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                        <SelectItem value="pending">Ожидает подтверждения</SelectItem>
+                        <SelectItem value="preparing">Готовится</SelectItem>
+                        <SelectItem value="out-for-delivery">В пути</SelectItem>
+                        <SelectItem value="delivered">Доставлен</SelectItem>
+                    </SelectContent>
+                </Select>
 
                 <button
                     type="button"

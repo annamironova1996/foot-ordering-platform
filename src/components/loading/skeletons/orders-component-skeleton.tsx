@@ -42,7 +42,7 @@ export function OrdersComponentSkeleton() {
                 </div>
 
                 <div className="divide-y divide-border lg:hidden">
-                    {Array.from({ length: PAGE_SIZE }).map((_, index) => (
+                    {Array.from({ length: 1 }).map((_, index) => (
                         <div key={index} className="px-5 py-5">
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-center gap-3">

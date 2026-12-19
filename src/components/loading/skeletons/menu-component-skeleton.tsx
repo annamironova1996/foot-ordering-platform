@@ -64,7 +64,7 @@ export function MenuComponentSkeleton() {
                 </div>
 
                 <div className="divide-y divide-border md:hidden">
-                    {Array.from({ length: PAGE_SIZE }).map((_, index) => (
+                    {Array.from({ length: 1 }).map((_, index) => (
                         <div key={index} className="p-4">
                             <div className="flex items-start gap-3">
                                 <div className="h-16 w-16 shrink-0 rounded-lg bg-gray-100" />

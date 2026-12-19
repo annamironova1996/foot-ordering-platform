@@ -15,10 +15,6 @@ export function PaginationSkeleton() {
                     />
                 ))}
 
-                <div className="h-9 w-9 rounded-lg bg-gray-100" />
-
-                <div className="h-9 w-9 rounded-lg border border-border bg-gray-100" />
-
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border">
                     <FiChevronRight className="text-gray-100" size={18} />
                 </div>
