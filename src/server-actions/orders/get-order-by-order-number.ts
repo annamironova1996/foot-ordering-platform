@@ -84,7 +84,6 @@ export async function getOrderByOrderNumber(orderNumber: string) {
             }),
             subtotal: Number(orderData.subtotal),
             deliveryFee: Number(orderData.deliveryFee),
-            tax: Number(orderData.tax),
             total: Number(orderData.total),
         };
 

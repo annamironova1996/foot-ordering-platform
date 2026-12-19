@@ -1,27 +1,25 @@
 'use client';
 
-import { ChangeEvent, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ChangeEvent, useState } from 'react';
 import { FaArrowLeft, FaImage, FaTrash, FaUpload } from 'react-icons/fa';
 import toast from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
 
-const cuisines = [
-    'Здоровое питание',
-    'Салаты',
-    'Итальянская кухня',
-    'Паста',
-    'Китайская кухня',
-    'Лапша',
-    'Десерты',
-    'Выпечка',
-    'Фастфуд',
-    'Пицца',
-];
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { cuisines } from '@/constants/cuisines';
+import { finalizePrice, formatPrice } from '@/services/format-price';
 
 export default function NewRestaurantPage() {
     const router = useRouter();
+    const [deliveryFee, setDeliveryFee] = useState('');
     const [image, setImage] = useState<string | null>(null);
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,7 +53,17 @@ export default function NewRestaurantPage() {
         try {
             const formData = new FormData(e.currentTarget);
 
-            formData.append('image', imageFile);
+            formData.set('image', imageFile);
+
+            const normalizedDeliveryFee = deliveryFee.replace(/\s/g, '').replace(',', '.');
+
+            const [integerPart, decimalPart = ''] = normalizedDeliveryFee.split('.');
+
+            const formattedDeliveryFee = `${integerPart || '0'}.${decimalPart
+                .padEnd(2, '0')
+                .slice(0, 2)}`;
+
+            formData.set('deliveryFee', formattedDeliveryFee);
 
             const response = await fetch('/api/restaurant', {
                 method: 'POST',
@@ -119,26 +127,23 @@ export default function NewRestaurantPage() {
                         </div>
 
                         <div>
-                            <label htmlFor="cuisine" className="text-sm font-medium text-text">
+                            <label htmlFor="cuisine" className="text-sm font-medium text-text  block mb-2">
                                 Тип кухни
                             </label>
 
-                            <select
-                                name="cuisine"
-                                id="cuisine"
-                                defaultValue=""
-                                className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none focus:border-primary"
-                            >
-                                <option value="" disabled>
-                                    Выберите тип кухни
-                                </option>
+                            <Select name="cuisine" id="cuisine" required>
+                                <SelectTrigger className="h-12 w-full rounded-lg border-border bg-white px-4 text-sm shadow-none focus:ring-primary">
+                                    <SelectValue placeholder="Выберите тип кухни" />
+                                </SelectTrigger>
 
-                                {cuisines.map((cuisine) => (
-                                    <option key={cuisine} value={cuisine}>
-                                        {cuisine}
-                                    </option>
-                                ))}
-                            </select>
+                                <SelectContent>
+                                    {cuisines.map((cuisine) => (
+                                        <SelectItem key={cuisine} value={cuisine}>
+                                            {cuisine}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         <div>
@@ -149,10 +154,12 @@ export default function NewRestaurantPage() {
                             <input
                                 name="deliveryFee"
                                 id="deliveryFee"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                placeholder="400"
+                                type="text"
+                                inputMode="decimal"
+                                value={deliveryFee}
+                                onChange={(e) => setDeliveryFee(formatPrice(e.target.value))}
+                                onBlur={() => setDeliveryFee(finalizePrice(deliveryFee))}
+                                placeholder="0,00"
                                 className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none placeholder:text-muted focus:border-primary"
                             />
                         </div>
@@ -172,19 +179,29 @@ export default function NewRestaurantPage() {
                         </div>
 
                         <div>
-                            <label htmlFor="status" className="text-sm font-medium text-text">
+                            <label htmlFor="status" className="text-sm font-medium text-text block mb-2">
                                 Статус ресторана
                             </label>
 
-                            <select
+                            <Select
                                 name="isOpen"
                                 id="status"
                                 defaultValue="open"
-                                className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text outline-none focus:border-primary"
+                                items={[
+                                    { value: 'open', label: 'Открыто' },
+                                    { value: 'closed', label: 'Закрыто' },
+                                ]}
+                           
                             >
-                                <option value="open">Открыто</option>
-                                <option value="closed">Закрыто</option>
-                            </select>
+                                <SelectTrigger className="h-12 w-full rounded-lg border-border bg-white px-4 text-sm shadow-none focus:ring-primary">
+                                    <SelectValue />
+                                </SelectTrigger>
+
+                                <SelectContent>
+                                    <SelectItem value="open">Открыто</SelectItem>
+                                    <SelectItem value="closed">Закрыто</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         <div className="sm:col-span-2">
@@ -223,7 +240,7 @@ export default function NewRestaurantPage() {
                             />
                         </div>
 
-                        <div>
+                        <div className="sm:col-span-2">
                             <label htmlFor="city" className="text-sm font-medium text-text">
                                 Город
                             </label>

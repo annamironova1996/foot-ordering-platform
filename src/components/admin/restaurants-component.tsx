@@ -145,7 +145,7 @@ export async function RestaurantsComponent({ currentPage }: RestaurantsComponent
                                     </span>
                                 </div>
 
-                                <div className="mt-3 flex items-center gap-4 text-xs text-muted">
+                                <div className="mt-3 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-4 text-xs text-muted">
                                     <span className="flex items-center gap-1">
                                         <FaStar size={12} className="text-accent" />
                                         {restaurant.rating}
