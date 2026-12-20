@@ -13,6 +13,7 @@ type CartStore = {
     items: CartItem[];
 
     addToCart: (item: Omit<CartItem, 'quantity'>) => void;
+    addToCartWithQuantity: (item: Omit<CartItem, 'quantity'>, quantity: number) => void;
     removeFromCart: (id: string) => void;
     updateQuantity: (id: string, quantity: number) => void;
     clearCart: () => void;
@@ -53,6 +54,28 @@ export const useCartStore = create<CartStore>()(
                             quantity: 1,
                         },
                     ],
+                });
+            },
+
+            addToCartWithQuantity: (item, quantity) => {
+                if (quantity <= 0) return;
+
+                const existingItem = get().items.find((cartItem) => cartItem.id === item.id);
+
+                if (existingItem) {
+                    set({
+                        items: get().items.map((cartItem) =>
+                            cartItem.id === item.id
+                                ? { ...cartItem, quantity: cartItem.quantity + quantity }
+                                : cartItem
+                        ),
+                    });
+
+                    return;
+                }
+
+                set({
+                    items: [...get().items, { ...item, quantity }],
                 });
             },
 

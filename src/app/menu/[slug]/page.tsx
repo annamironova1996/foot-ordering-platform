@@ -5,6 +5,7 @@ import { FiArrowDownLeft, FiClock, FiMapPin } from 'react-icons/fi';
 import { getPublicMenuItem } from '@/server-actions/menu/get-public-menu-item';
 import { notFound } from 'next/navigation';
 import { AddToCartButton } from '@/components/ui/add-to-cart-button';
+import { menuCategories } from '@/constants/menu-categories';
 
 type DishPageProps = {
     params: Promise<{ slug: string }>;
@@ -38,13 +39,23 @@ export default async function DishPage({ params }: DishPageProps) {
                         <Image src={dish.image} alt={dish.name} className="object-cover" fill />
                     </div>
                     <div className="flex flex-col justify-center">
-                        <p className="text-sm font-medium text-primary">{dish.category}</p>
+                        <p className="text-sm font-medium text-primary">
+                            {
+                                menuCategories.find(
+                                    (menuCategory) => menuCategory.slug === dish.category
+                                )?.name
+                            }
+                        </p>
                         <h1 className="mt-2 text-3xl font-bold tracking-tight text-text sm:text-4xl">
                             {dish.name}
                         </h1>
 
                         <p className="mt-6 text-3xl font-bold text-primary">
-                            {dish.price.toFixed()} ₽
+                            {dish.price.toLocaleString('ru-RU', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                            })}{' '}
+                            ₽
                         </p>
                         <p className="mt-5 max-w-xl text-sm leading-7 text-muted sm:text-base">
                             {dish.description}
@@ -70,7 +81,12 @@ export default async function DishPage({ params }: DishPageProps) {
                                 </span>
                             </div>
                             <p className="mt-2 text-xs text-muted">
-                                Стоимость доставки: {dish.restaurant.deliveryFee} ₽
+                                Стоимость доставки:{' '}
+                                {dish.restaurant.deliveryFee.toLocaleString('ru-RU', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}{' '}
+                                ₽
                             </p>
                         </div>
                         <AddToCartButton

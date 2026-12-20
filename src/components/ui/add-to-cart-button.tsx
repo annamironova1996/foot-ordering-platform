@@ -1,6 +1,7 @@
 'use client';
 
 import { useCartStore } from '@/store/cart-store';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi';
 
@@ -12,15 +13,19 @@ type AddToCartProps = {
 };
 
 export function AddToCartButton({ id, name, price, image }: AddToCartProps) {
-    const addToCart = useCartStore((state) => state.addToCart);
+    const [quantity, setQuantity] = useState(1);
+    const addToCartWithQuantity = useCartStore((state) => state.addToCartWithQuantity);
 
     const handleAddToCart = () => {
-        addToCart({
-            id,
-            name,
-            price,
-            image,
-        });
+        addToCartWithQuantity(
+            {
+                id,
+                name,
+                price,
+                image,
+            },
+            quantity
+        );
 
         toast.success(`${name} добавлен в корзину!`);
     };
@@ -33,16 +38,18 @@ export function AddToCartButton({ id, name, price, image }: AddToCartProps) {
                         type="button"
                         className="flex h-11 w-11 items-center justify-center text-muted transition hover:text-primary"
                         aria-label="Уменьшить количество"
+                        onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
                     >
                         <FiMinus size={16} />
                     </button>
                     <span className="flex h-11 w-12 items-center justify-center border-x border-border text-sm font-medium text-text">
-                        1
+                        {quantity}
                     </span>
                     <button
                         type="button"
                         className="flex h-11 w-11 items-center justify-center text-muted transition hover:text-primary"
                         aria-label="Увеличить количество"
+                        onClick={() => setQuantity((prev) => prev + 1)}
                     >
                         <FiPlus size={16} />
                     </button>
