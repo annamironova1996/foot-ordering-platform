@@ -25,19 +25,6 @@ export async function getPublicRestaurant(slug: string) {
                     },
                     orderBy: desc(review.createdAt),
                 },
-                menuItems: {
-                    columns: {
-                        id: true,
-                        name: true,
-                        description: true,
-                        slug: true,
-                        category: true,
-                        price: true,
-                        image: true,
-                        available: true,
-                        topDish: true,
-                    },
-                },
             },
         });
 
@@ -68,17 +55,6 @@ export async function getPublicRestaurant(slug: string) {
             isOpen: restaurantData.isOpen,
             rating: Number(averageRating.toFixed(1)),
             reviews: restaurantData.reviews,
-            menuItems: restaurantData.menuItems.map((menuItem) => ({
-                id: menuItem.id,
-                name: menuItem.name,
-                description: menuItem.description,
-                slug: menuItem.slug,
-                category: menuItem.category,
-                price: Number(menuItem.price),
-                image: menuItem.image,
-                available: menuItem.available,
-                topDish: menuItem.topDish,
-            })),
         };
 
         return {

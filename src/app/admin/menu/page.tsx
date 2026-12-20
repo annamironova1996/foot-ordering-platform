@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { MenuComponent } from '@/components/admin/menu-component';
 import { FiPlus } from 'react-icons/fi';
-import { MenuComponentSkeleton } from '@/components/loading/skeletons/menu-component-skeleton';
+import { MenuComponentSkeleton } from '@/components/skeletons/menu-component-skeleton';
 
 export const dynamic = 'force-dynamic';
 

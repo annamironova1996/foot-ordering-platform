@@ -1,12 +1,15 @@
 'use server';
 
-import { PAGE_SIZE } from '@/constants/pagination';
 import { db } from '@/db/db';
 import { menuItem } from '@/db/schema';
 import { count, desc } from 'drizzle-orm';
 import { requireAdmin } from '../auth/require-admin';
+import { PAGE_SIZE_ADMIN, PAGE_SIZE_SHOP } from '@/constants/pagination';
+import { RestaurantsSource } from '@/types/restaurant';
 
-export async function getMenuItems(page: number = 1) {
+export async function getMenuItems(page: number = 1, source: RestaurantsSource = 'admin') {
+    const pageSize = source === 'admin' ? PAGE_SIZE_ADMIN : PAGE_SIZE_SHOP;
+
     try {
         await requireAdmin();
 
@@ -14,7 +17,7 @@ export async function getMenuItems(page: number = 1) {
 
         const totalItems = totalResult[0].count;
 
-        const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+        const totalPages = Math.ceil(totalItems / pageSize);
 
         const currentPage = Math.min(Math.max(1, page), Math.max(1, totalPages));
 
@@ -36,8 +39,8 @@ export async function getMenuItems(page: number = 1) {
                 },
             },
             orderBy: desc(menuItem.createdAt),
-            limit: PAGE_SIZE,
-            offset: (currentPage - 1) * PAGE_SIZE,
+            limit: pageSize,
+            offset: (currentPage - 1) * pageSize,
         });
 
         const formattedMenuItems = items.map((item) => ({
@@ -58,7 +61,7 @@ export async function getMenuItems(page: number = 1) {
                 currentPage,
                 totalPages,
                 totalItems,
-                pageSize: PAGE_SIZE,
+                pageSize: pageSize,
             },
         };
     } catch (error) {
@@ -71,7 +74,7 @@ export async function getMenuItems(page: number = 1) {
                 currentPage: 1,
                 totalPages: 0,
                 totalItems: 0,
-                pageSize: PAGE_SIZE,
+                pageSize: pageSize,
             },
             error: 'Неудачная попытка получения всех блюд',
         };

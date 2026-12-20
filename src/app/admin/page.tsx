@@ -1,5 +1,5 @@
 import { DashboardStats } from '@/components/admin/dashboard-stats';
-import { DashboardStatsSkeleton } from '@/components/loading/skeletons/dashboard-stats-skeleton';
+import { DashboardStatsSkeleton } from '@/components/skeletons/dashboard-stats-skeleton';
 import { Suspense } from 'react';
 
 export default function Dashboard() {

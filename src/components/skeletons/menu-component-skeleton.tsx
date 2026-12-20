@@ -1,4 +1,4 @@
-import { PAGE_SIZE } from '@/constants/pagination';
+import { PAGE_SIZE_ADMIN } from '@/constants/pagination';
 import { PaginationSkeleton } from './pagination-skeleton';
 
 export function MenuComponentSkeleton() {
@@ -29,7 +29,7 @@ export function MenuComponentSkeleton() {
                         </thead>
 
                         <tbody>
-                            {Array.from({ length: PAGE_SIZE }).map((_, index) => (
+                            {Array.from({ length: PAGE_SIZE_ADMIN }).map((_, index) => (
                                 <tr key={index} className="border-b border-border last:border-0">
                                     <td className="px-5 py-4">
                                         <div className="flex items-center gap-3">

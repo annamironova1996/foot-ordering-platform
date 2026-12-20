@@ -6,7 +6,7 @@ import { GoPlus } from 'react-icons/go';
 import { useCartStore } from '@/store/cart-store';
 import toast from 'react-hot-toast';
 
-type DishCardProps = {
+export type DishCardProps = {
     id: string;
     slug: string;
     image: string;
@@ -53,7 +53,13 @@ export function DishCard({ id, slug, image, name, description, price }: DishCard
                     {description}
                 </p>
                 <div className="mt-4 flex items-center justify-between">
-                    <span className="text-lg font-bold text-primary">{price.toFixed(2)} ₽</span>
+                    <span className="text-lg font-bold text-primary">
+                        {price.toLocaleString('ru-RU', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                        })}{' '}
+                        ₽
+                    </span>
                     <button
                         type="button"
                         onClick={handleAddToCart}

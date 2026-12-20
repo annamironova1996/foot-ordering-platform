@@ -2,13 +2,14 @@
 
 import { getRestaurants } from '@/server-actions/restaurants/get-restaurants';
 import { requireAdmin } from '../auth/require-admin';
-import { PAGE_SIZE } from '@/constants/pagination';
+import { PAGE_SIZE_ADMIN, PAGE_SIZE_SHOP } from '@/constants/pagination';
+import { RestaurantsSource } from '@/types/restaurant';
 
-export async function getAllRestaurants(page: number = 1) {
+export async function getAllRestaurants(page: number = 1, source: RestaurantsSource = 'admin') {
     try {
         await requireAdmin();
 
-        const result = await getRestaurants(page);
+        const result = await getRestaurants(page, source);
 
         return {
             success: true,
@@ -24,7 +25,7 @@ export async function getAllRestaurants(page: number = 1) {
                 currentPage: 1,
                 totalPages: 0,
                 totalItems: 0,
-                pageSize: PAGE_SIZE,
+                pageSize: PAGE_SIZE_ADMIN,
             },
             message: 'Неудачная попытка при получении ресторанов',
         };

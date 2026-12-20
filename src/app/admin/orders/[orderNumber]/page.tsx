@@ -1,5 +1,5 @@
 import { OrderDetails } from '@/components/admin/order-details';
-import { OrderDetailsSkeleton } from '@/components/loading/skeletons/order-details-skeleton';
+import { OrderDetailsSkeleton } from '@/components/skeletons/order-details-skeleton';
 import { Suspense } from 'react';
 
 type OrderPageProps = {

@@ -1,5 +1,5 @@
 import { RestaurantsComponent } from '@/components/admin/restaurants-component';
-import { RestaurantsComponentSkeleton } from '@/components/loading/skeletons/restaurants-component-skeleton';
+import { RestaurantsComponentSkeleton } from '@/components/skeletons/restaurants-component-skeleton';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { FaPlus } from 'react-icons/fa';

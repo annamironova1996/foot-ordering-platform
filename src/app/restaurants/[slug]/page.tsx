@@ -6,6 +6,10 @@ import { DishCard } from '@/components/common/dish-card';
 import { getPublicRestaurant } from '@/server-actions/restaurants/get-public-restaurant';
 import { notFound } from 'next/navigation';
 import { RatingForm } from '@/components/common/rating-form';
+import { getMenuItemsByRestaurantId } from '@/server-actions/menu/get-menu-items-by-restaurant-id';
+import { RestaurantMenuItems } from '@/components/common/restaurant-menu-items';
+import { Suspense } from 'react';
+import { RestaurantMenuItemsSkeleton } from '@/components/skeletons/restaurant-menu-items-skeleton';
 
 type RestaurantPageType = {
     params: Promise<{ slug: string }>;
@@ -14,13 +18,15 @@ type RestaurantPageType = {
 export default async function RestaurantPage({ params }: RestaurantPageType) {
     const { slug } = await params;
 
-    const result = await getPublicRestaurant(slug);
+    const resultRestaurant = await getPublicRestaurant(slug);
 
-    if (!result.success || !result.restaurant) {
+    if (!resultRestaurant.success || !resultRestaurant.restaurant) {
         notFound();
     }
 
-    const restaurant = result.restaurant;
+    const restaurant = resultRestaurant.restaurant;
+
+    const menuResult = await getMenuItemsByRestaurantId(restaurant.id, 1);
 
     return (
         <Container className="min-h-screen pb-16">
@@ -52,11 +58,14 @@ export default async function RestaurantPage({ params }: RestaurantPageType) {
                 </div>
             </section>
             <section className="border-b border-border bg-white">
-                <div className="mx-auto flex max-w-7xl flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between md:px-16 lg:px-24 xl:px-32">
+                <div className="mx-auto flex max-w-7xl flex-col gap-5 py-6 md:flex-row md:items-start md:justify-between md:px-16 lg:px-24 xl:px-32">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
                         <div className="flex items-center gap-2">
                             <FiStar size={16} className="fill-current text-orange-500" />
-                            <span className="font-medium text-text">{restaurant.rating}</span>
+                            <span className="font-medium text-text">{restaurant.rating.toLocaleString("en-US", {
+                                minimumFractionDigits: 1,
+                                maximumFractionDigits: 1,
+                            })}</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <FiClock size={16} />
@@ -78,24 +87,16 @@ export default async function RestaurantPage({ params }: RestaurantPageType) {
                     </p>
                 </div>
             </section>
-            <section className="mx-auto max-w-7xl pt-10 md:px-16 lg:px-24">
-                <SectionHeader title={'Посмотрите наше меню'} subtitle={'Меню свежих боулов'} />
-                <div className="mt-8">
-                    <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {restaurant.menuItems.map((item) => (
-                            <DishCard
-                                key={item.id}
-                                id={item.id}
-                                slug={item.slug}
-                                image={item.image}
-                                name={item.name}
-                                description={item.description}
-                                price={item.price}
-                            />
-                        ))}
-                    </div>
-                </div>
-            </section>
+            {menuResult.items.length > 0 && (
+                <Suspense fallback={<RestaurantMenuItemsSkeleton />}>
+                    <RestaurantMenuItems
+                        restaurantId={restaurant.id}
+                        initialItems={menuResult.items}
+                        initialHasMore={menuResult.pagination.hasMore}
+                    />
+                </Suspense>
+            )}
+
             <RatingForm restaurantId={restaurant.id} />
             {restaurant.reviews.length > 0 && (
                 <section className="mx-auto mt-8 max-w-7xl pb-10 md:px-16 lg:px-24 xl:px-32">

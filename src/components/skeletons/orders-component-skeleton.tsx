@@ -1,4 +1,4 @@
-import { PAGE_SIZE } from '@/constants/pagination';
+import { PAGE_SIZE_ADMIN } from '@/constants/pagination';
 import { PaginationSkeleton } from './pagination-skeleton';
 
 export function OrdersComponentSkeleton() {
@@ -18,7 +18,7 @@ export function OrdersComponentSkeleton() {
                     </div>
 
                     <div className="divide-y divide-border">
-                        {Array.from({ length: PAGE_SIZE }).map((_, index) => (
+                        {Array.from({ length: PAGE_SIZE_ADMIN }).map((_, index) => (
                             <div key={index} className="flex items-center gap-6 px-5 py-5">
                                 <div className="h-4 w-28 shrink-0 rounded bg-gray-100" />
 

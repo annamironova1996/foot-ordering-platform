@@ -3,13 +3,17 @@
 import { db } from '@/db/db';
 import { restaurant } from '@/db/schema';
 import { count, desc } from 'drizzle-orm';
-import { PAGE_SIZE } from '@/constants/pagination';
+import { PAGE_SIZE_ADMIN, PAGE_SIZE_SHOP } from '@/constants/pagination';
+import { RestaurantsSource } from '@/types/restaurant';
 
-export async function getRestaurants(page: number = 1) {
+
+export async function getRestaurants(page: number = 1, source: RestaurantsSource = 'admin') {
+    const pageSize = source === 'admin' ? PAGE_SIZE_ADMIN : PAGE_SIZE_SHOP;
+
     const totalResult = await db.select({ count: count() }).from(restaurant);
 
     const totalItems = totalResult[0].count;
-    const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+    const totalPages = Math.ceil(totalItems / pageSize);
 
     const currentPage = Math.min(
         Math.max(1, Number.isInteger(page) ? page : 1),
@@ -37,8 +41,8 @@ export async function getRestaurants(page: number = 1) {
             },
         },
         orderBy: desc(restaurant.createdAt),
-        limit: PAGE_SIZE,
-        offset: (currentPage - 1) * PAGE_SIZE,
+        limit: pageSize,
+        offset: (currentPage - 1) * pageSize,
     });
 
     const formattedRestaurants = data.map((restaurant) => {
@@ -69,7 +73,7 @@ export async function getRestaurants(page: number = 1) {
             currentPage,
             totalPages,
             totalItems,
-            pageSize: PAGE_SIZE,
+            pageSize: pageSize,
         },
     };
 }

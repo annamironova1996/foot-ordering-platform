@@ -5,14 +5,28 @@ type PaginationComponentProps = {
     currentPage: number;
     totalPages: number;
     linkUrl: string;
+    category?: string;
 };
 
 export function PaginationComponent({
     currentPage,
     totalPages,
     linkUrl,
+    category,
 }: PaginationComponentProps) {
     if (totalPages <= 1) return null;
+
+    const getHref = (page: number) => {
+        const params = new URLSearchParams();
+
+        if (category) {
+            params.set('category', category);
+        }
+
+        params.set('page', String(page));
+
+        return `${linkUrl}?${params.toString()}`;
+    };
 
     const getPages = () => {
         if (totalPages <= 5) {
@@ -45,8 +59,8 @@ export function PaginationComponent({
             <div className="flex items-center gap-2">
                 {currentPage > 1 ? (
                     <Link
-                        href={`${linkUrl}?page=${currentPage - 1}`}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text bg-white transition hover:bg-background"
+                        href={getHref(currentPage - 1)}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-text transition hover:bg-background"
                         aria-label="Предыдущая страница"
                     >
                         <FiChevronLeft size={18} />
@@ -61,15 +75,15 @@ export function PaginationComponent({
                     page === '...' ? (
                         <span
                             key={`dots-${index}`}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg border text-sm border-border bg-white text-muted"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-sm text-muted"
                         >
                             ...
                         </span>
                     ) : (
                         <Link
                             key={page}
-                            href={`${linkUrl}?page=${page}`}
-                            className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm  transition ${
+                            href={getHref(page)}
+                            className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm transition ${
                                 currentPage === page
                                     ? 'border-primary bg-primary text-white'
                                     : 'border-border bg-white text-text hover:bg-background'
@@ -83,8 +97,8 @@ export function PaginationComponent({
 
                 {currentPage < totalPages ? (
                     <Link
-                        href={`${linkUrl}?page=${currentPage + 1}`}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text bg-white transition hover:bg-background"
+                        href={getHref(currentPage + 1)}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-text transition hover:bg-background"
                         aria-label="Следующая страница"
                     >
                         <FiChevronRight size={18} />

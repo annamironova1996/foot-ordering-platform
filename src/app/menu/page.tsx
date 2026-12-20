@@ -1,28 +1,26 @@
 import { DishCard } from '@/components/common/dish-card';
+import { MenuItemsComponent } from '@/components/common/menu-items-component';
 import { Container } from '@/components/layouts/container';
 import { SectionHeader } from '@/components/layouts/section-header';
+import { MenuItemsComponentSkeleton } from '@/components/skeletons/menu-items-component-skeleton';
 import { menuCategories } from '@/constants/menu-categories';
 import { getPublicMenuItems } from '@/server-actions/menu/get-public-menu-items';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';
 
 type MenuPageProps = {
     searchParams: Promise<{
         category?: string;
+        page?: number;
     }>;
 };
 
 export default async function MenuPage({ searchParams }: MenuPageProps) {
-    const { category } = await searchParams;
+    const { category, page } = await searchParams;
 
     const selectedCategory = category ?? 'all';
-
-    const result = await getPublicMenuItems(
-        selectedCategory === 'all' ? undefined : selectedCategory
-    );
-
-    const menuItems = result.menuItems;
 
     const selectedCategoryLabel =
         selectedCategory === 'all'
@@ -41,8 +39,8 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
                     }
                 />
             </section>
-            <section className="mx-auto mt-8 max-w-7xl px-6 md:px-16 lg:px-24 xl:px-32">
-                <div className="flex items-center justify-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+            <section className="mx-auto mt-8 max-w-7xl px-6 lg:px-24 xl:px-32">
+                <div className="flex items-center flex-wrap justify-center gap-2 overflow-x-auto pb-2 scrollbar-none">
                     <Link
                         href="/menu"
                         className={`cursor-pointer shrink-0 rounded-full px-5 py-2.5 text-sm font-medium transition   ${
@@ -69,35 +67,9 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
                     ))}
                 </div>
             </section>
-            {menuItems.length > 0 ? (
-                <section className="mx-auto mt-8 max-w-7xl px-6">
-                    <SectionHeader
-                        title={selectedCategoryLabel}
-                        subtitle={`${menuItems.length} вкусных блюд`}
-                    />
-
-                    <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {menuItems.map((item) => (
-                            <DishCard
-                                key={item.id}
-                                id={item.id}
-                                slug={item.slug}
-                                image={item.image}
-                                name={item.name}
-                                description={item.description}
-                                price={item.price}
-                            />
-                        ))}
-                    </div>
-                </section>
-            ) : (
-                <div className="mt-6 rounded-xl border border-border bg-white px-6 py-12 text-center">
-                    <p className="font-medium text-text">Ни одного блюда не найдено!</p>
-                    <p className="mt-1 text-sm text-muted">
-                        В этой категории пока нет доступных блюд.
-                    </p>
-                </div>
-            )}
+            <Suspense fallback={<MenuItemsComponentSkeleton />}>
+                <MenuItemsComponent page={Number(page) | 1} category={category} />
+            </Suspense>
         </Container>
     );
 }

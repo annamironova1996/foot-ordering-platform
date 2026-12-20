@@ -4,9 +4,12 @@ import { db } from '@/db/db';
 import { requireAdmin } from '../auth/require-admin';
 import { count, desc } from 'drizzle-orm';
 import { order } from '@/db/schema';
-import { PAGE_SIZE } from '@/constants/pagination';
+import { PAGE_SIZE_ADMIN, PAGE_SIZE_SHOP } from '@/constants/pagination';
+import { RestaurantsSource } from '@/types/restaurant';
 
-export async function getAllOrders(page: number = 1) {
+export async function getAllOrders(page: number = 1, source: RestaurantsSource = 'admin') {
+    const pageSize = source === 'admin' ? PAGE_SIZE_ADMIN : PAGE_SIZE_SHOP;
+
     try {
         await requireAdmin();
 
@@ -14,7 +17,7 @@ export async function getAllOrders(page: number = 1) {
 
         const totalItems = totalResult[0].count;
 
-        const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+        const totalPages = Math.ceil(totalItems / pageSize);
 
         const currentPage = Math.min(Math.max(1, page), Math.max(1, totalPages));
 
@@ -44,8 +47,8 @@ export async function getAllOrders(page: number = 1) {
                 },
             },
             orderBy: desc(order.createdAt),
-            limit: PAGE_SIZE,
-            offset: (currentPage - 1) * PAGE_SIZE,
+            limit: pageSize,
+            offset: (currentPage - 1) * pageSize,
         });
 
         const formattedOrders = orders.map((order) => {
@@ -75,7 +78,7 @@ export async function getAllOrders(page: number = 1) {
                 currentPage,
                 totalPages,
                 totalItems,
-                pageSize: PAGE_SIZE,
+                pageSize: pageSize,
             },
         };
     } catch (error) {
@@ -88,7 +91,7 @@ export async function getAllOrders(page: number = 1) {
                 currentPage: 1,
                 totalPages: 0,
                 totalItems: 0,
-                pageSize: PAGE_SIZE,
+                pageSize: pageSize,
             },
             error: 'Неудачная попытка при получении всех заказов',
         };

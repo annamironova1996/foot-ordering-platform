@@ -62,7 +62,10 @@ export function RestaurantCard({
 
                         <div className="flex shrink-0 items-center gap-1 rounded-md bg-orange-50 px-2 py-1 text-sm font-medium text-orange-600">
                             <FiStar size={12} className="fill-current" />
-                            {rating}
+                            {rating.toLocaleString('en-US', {
+                                minimumFractionDigits: 1,
+                                maximumFractionDigits: 1,
+                            })}
                         </div>
                     </div>
                 </div>
@@ -78,7 +81,13 @@ export function RestaurantCard({
                 </div>
                 <div className="mt-3 border-t border-border pt-3 text-xs text-muted">
                     Стоимость доставки{' '}
-                    <span className="font-medium text-text">{deliveryFee} ₽</span>
+                    <span className="font-medium text-text">
+                        {deliveryFee.toLocaleString('ru-RU', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                        })}{' '}
+                        ₽
+                    </span>
                 </div>
             </div>
         </Link>

@@ -1,16 +1,27 @@
 'use server';
 
+import { PAGE_SIZE_SHOP } from '@/constants/pagination';
 import { db } from '@/db/db';
 import { menuItem } from '@/db/schema';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 
-export async function getPublicMenuItems(category?: string) {
+export async function getPublicMenuItems(category?: string, page: number = 1) {
     try {
+        const currentPage = Math.max(1, Math.floor(page));
+        const limit = Math.max(1, Math.floor(PAGE_SIZE_SHOP));
+        const offset = (currentPage - 1) * limit;
+
+        const where = category
+            ? and(eq(menuItem.available, true), eq(menuItem.category, category))
+            : eq(menuItem.available, true);
+
+        const [totalResult] = await db.select({ count: count() }).from(menuItem).where(where);
+
+        const totalItems = totalResult.count;
+        const totalPages = Math.ceil(totalItems / limit);
+
         const menuItems = await db.query.menuItem.findMany({
-            where: (menuItem) =>
-                category
-                    ? and(eq(menuItem.available, true), eq(menuItem.category, category))
-                    : eq(menuItem.available, true),
+            where,
             columns: {
                 id: true,
                 name: true,
@@ -27,9 +38,11 @@ export async function getPublicMenuItems(category?: string) {
                         name: true,
                         slug: true,
                     },
-                    orderBy: desc(menuItem.createdAt),
                 },
             },
+            orderBy: desc(menuItem.createdAt),
+            limit,
+            offset,
         });
 
         const formattedMenuItems = menuItems.map((item) => ({
@@ -50,6 +63,14 @@ export async function getPublicMenuItems(category?: string) {
         return {
             success: true,
             menuItems: formattedMenuItems,
+            pagination: {
+                currentPage,
+                pageSize: limit,
+                totalItems,
+                totalPages,
+                hasNextPage: currentPage < totalPages,
+                hasPreviousPage: currentPage > 1,
+            },
         };
     } catch (error) {
         console.error('Неудачная попытка получения блюд', error);
@@ -57,6 +78,14 @@ export async function getPublicMenuItems(category?: string) {
         return {
             success: false,
             menuItems: [],
+            pagination: {
+                currentPage: page,
+                pageSize: PAGE_SIZE_SHOP,
+                totalItems: 0,
+                totalPages: 0,
+                hasNextPage: false,
+                hasPreviousPage: false,
+            },
             error: 'Неудачная попытка получения блюд',
         };
     }
