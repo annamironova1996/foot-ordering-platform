@@ -7,12 +7,14 @@ import { CartSidebar } from '../common/cart-sidebar';
 import { useAuthModal } from '@/store/auth-modal-store';
 import { authClient } from '@/lib/auth-client';
 import toast from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { InputSearch } from '../ui/input-search';
 import { useCartStore } from '@/store/cart-store';
+import { navigationLinks } from '@/constants/navigation-links';
 
 export function Header() {
     const router = useRouter();
+    const pathname = usePathname();
     const { data: session } = authClient.useSession();
     const { openLogin } = useAuthModal();
     const [isOpenMenu, setIsOpenMenu] = useState(false);
@@ -44,40 +46,22 @@ export function Header() {
                 <div className="hidden sm:flex justify-end items-center gap-6 lg:gap-10">
                     <nav>
                         <ul className="flex items-center gap-2 lg:gap-8">
-                            <li>
-                                <Link
-                                    href="/"
-                                    className="text-sm font-medium text-text transition hover:text-primary"
-                                >
-                                    Главная
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/restaurants"
-                                    className="text-sm font-medium text-text transition hover:text-primary"
-                                >
-                                    Рестораны
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/menu"
-                                    className="text-sm font-medium text-text transition hover:text-primary"
-                                >
-                                    Меню
-                                </Link>
-                            </li>
-                            {session && (
-                                <li>
-                                    <Link
-                                        href="/orders"
-                                        className="text-sm font-medium text-text transition hover:text-primary"
-                                    >
-                                        Мои заказы
-                                    </Link>
-                                </li>
-                            )}
+                            {navigationLinks
+                                .filter((navigation) => navigation.href !== '/orders' || session)
+                                .map((navigation) => (
+                                    <li key={navigation.href}>
+                                        <Link
+                                            href={navigation.href}
+                                            className={`text-sm font-medium transition ${
+                                                navigation.href === pathname
+                                                    ? 'text-primary'
+                                                    : 'text-text hover:text-primary'
+                                            }`}
+                                        >
+                                            {navigation.label}
+                                        </Link>
+                                    </li>
+                                ))}
                         </ul>
                     </nav>
 
@@ -133,44 +117,23 @@ export function Header() {
                 >
                     <nav>
                         <ul className="flex flex-col gap-3">
-                            <li>
-                                <Link
-                                    href="/"
-                                    className="text-sm font-medium text-text transition hover:text-primary"
-                                    onClick={() => setIsOpenMenu(false)}
-                                >
-                                    Главная
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/restaurants"
-                                    className="text-sm font-medium text-text transition hover:text-primary"
-                                    onClick={() => setIsOpenMenu(false)}
-                                >
-                                    Рестораны
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/menu"
-                                    className="text-sm font-medium text-text transition hover:text-primary"
-                                    onClick={() => setIsOpenMenu(false)}
-                                >
-                                    Меню
-                                </Link>
-                            </li>
-                            {session && (
-                                <li>
-                                    <Link
-                                        href="/orders"
-                                        className="text-sm font-medium text-text transition hover:text-primary"
-                                        onClick={() => setIsOpenMenu(false)}
-                                    >
-                                        Мои заказы
-                                    </Link>
-                                </li>
-                            )}
+                            {navigationLinks
+                                .filter((navigation) => navigation.href !== '/orders' || session)
+                                .map((navigation) => (
+                                    <li key={navigation.href}>
+                                        <Link
+                                            href={navigation.href}
+                                            className={`text-sm font-medium transition ${
+                                                navigation.href === pathname
+                                                    ? 'text-primary'
+                                                    : 'text-text hover:text-primary'
+                                            }`}
+                                            onClick={() => setIsOpenMenu(false)}
+                                        >
+                                            {navigation.label}
+                                        </Link>
+                                    </li>
+                                ))}
                         </ul>
                     </nav>
 
@@ -181,6 +144,10 @@ export function Header() {
                     <button
                         type="button"
                         className="flex items-center gap-4 text-sm font-medium cursor-pointer"
+                        onClick={() => {
+                            setIsOpenMenu(false);
+                            setIsOpenCart(true);
+                        }}
                     >
                         <div className="relative max-w-max">
                             <FiShoppingBag
