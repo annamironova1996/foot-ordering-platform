@@ -11,6 +11,7 @@ export async function getTopDishes() {
             with: {
                 restaurant: {
                     columns: {
+                        id: true,
                         name: true,
                     },
                 },
@@ -35,7 +36,10 @@ export async function getTopDishes() {
             topDishes: topDishes.map((item) => ({
                 ...item,
                 price: Number(item.price),
-                restaurant: item.restaurant.name,
+                restaurant: {
+                    id: item.restaurant.id,
+                    name: item.restaurant.name,
+                },
             })),
         };
     } catch (error) {

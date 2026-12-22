@@ -38,6 +38,7 @@ export async function MenuItemsComponent({ category, page }: MenuItemsComponentP
                                 name={item.name}
                                 description={item.description}
                                 price={item.price}
+                                restaurantId={item.restaurant.id}
                             />
                         ))}
                     </div>

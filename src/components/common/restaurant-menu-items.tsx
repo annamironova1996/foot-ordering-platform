@@ -24,7 +24,13 @@ export function RestaurantMenuItems({
     const handleShowMore = () => {
         startTransition(async () => {
             const result = await getMenuItemsByRestaurantId(restaurantId, page + 1);
-            setItems((prev) => [...prev, ...result.items]);
+            setItems((prev) => [
+                ...prev,
+                ...result.items.map((item) => ({
+                    ...item,
+                    restaurantId,
+                })),
+            ]);
             setPage(result.pagination.currentPage);
             setHasMore(result.pagination.hasMore);
         });
@@ -44,6 +50,7 @@ export function RestaurantMenuItems({
                             name={item.name}
                             description={item.description}
                             price={item.price}
+                            restaurantId={restaurantId}
                         />
                     ))}
                 </div>

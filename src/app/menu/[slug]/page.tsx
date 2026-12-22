@@ -94,6 +94,7 @@ export default async function DishPage({ params }: DishPageProps) {
                             name={dish.name}
                             price={dish.price}
                             image={dish.image}
+                            restaurantId={dish.restaurant.id}
                         />
                     </div>
                 </div>

@@ -25,6 +25,7 @@ async function TopDishesContent() {
                     name={dish.name}
                     description={dish.description}
                     price={dish.price}
+                    restaurantId={dish.restaurant.id}
                 />
             ))}
         </div>

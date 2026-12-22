@@ -10,22 +10,29 @@ type AddToCartProps = {
     name: string;
     price: number;
     image: string;
+    restaurantId: string;
 };
 
-export function AddToCartButton({ id, name, price, image }: AddToCartProps) {
+export function AddToCartButton({ id, name, price, image, restaurantId }: AddToCartProps) {
     const [quantity, setQuantity] = useState(1);
     const addToCartWithQuantity = useCartStore((state) => state.addToCartWithQuantity);
 
     const handleAddToCart = () => {
-        addToCartWithQuantity(
+        const success = addToCartWithQuantity(
             {
                 id,
                 name,
                 price,
                 image,
+                restaurantId,
             },
             quantity
         );
+
+        if (!success) {
+            toast.error('Не получилось добавить товар: блюда должны быть из одного ресторана!');
+            return;
+        }
 
         toast.success(`${name} добавлен в корзину!`);
     };

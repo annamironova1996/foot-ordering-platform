@@ -35,6 +35,7 @@ export async function getPublicMenuItems(category?: string, page: number = 1) {
             with: {
                 restaurant: {
                     columns: {
+                        id: true,
                         name: true,
                         slug: true,
                     },
@@ -55,6 +56,7 @@ export async function getPublicMenuItems(category?: string, page: number = 1) {
             topDish: item.topDish,
             slug: item.slug,
             restaurant: {
+                id: item.restaurant.id,
                 name: item.restaurant.name,
                 slug: item.restaurant.slug,
             },

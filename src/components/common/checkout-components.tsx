@@ -26,8 +26,7 @@ export function CheckoutComponents({ address }: CheckoutComponentsProps) {
     const subtotal = getSubtotal();
 
     const deliveryFee = 0;
-    const tax = subtotal * 0.22;
-    const total = subtotal + deliveryFee + tax;
+    const total = subtotal + deliveryFee;
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -245,10 +244,6 @@ export function CheckoutComponents({ address }: CheckoutComponentsProps) {
                         <div className="flex justify-between text-sm text-muted">
                             <span>Стоимость доставки</span>
                             <span>{deliveryFee.toFixed(2)} ₽</span>
-                        </div>
-                        <div className="flex justify-between text-sm text-muted">
-                            <span>Налог (2%)</span>
-                            <span>{tax.toFixed(2)} ₽</span>
                         </div>
                         <div className="border-t border-border" />
                         <div className="flex items-center justify-between">

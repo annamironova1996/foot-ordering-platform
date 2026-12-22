@@ -7,13 +7,15 @@ export type CartItem = {
     price: number;
     image: string;
     quantity: number;
+    restaurantId: string;
 };
 
 type CartStore = {
     items: CartItem[];
 
-    addToCart: (item: Omit<CartItem, 'quantity'>) => void;
-    addToCartWithQuantity: (item: Omit<CartItem, 'quantity'>, quantity: number) => void;
+    addToCart: (item: Omit<CartItem, 'quantity'>) => boolean;
+    addToCartWithQuantity: (item: Omit<CartItem, 'quantity'>, quantity: number) => boolean;
+
     removeFromCart: (id: string) => void;
     updateQuantity: (id: string, quantity: number) => void;
     clearCart: () => void;
@@ -29,54 +31,61 @@ export const useCartStore = create<CartStore>()(
             items: [],
 
             addToCart: (item) => {
-                const existingItem = get().items.find((cartItem) => cartItem.id === item.id);
+                const items = get().items;
+
+                if (items.length > 0 && items[0].restaurantId !== item.restaurantId) {
+                    return false;
+                }
+
+                const existingItem = items.find((cartItem) => cartItem.id === item.id);
 
                 if (existingItem) {
                     set({
-                        items: get().items.map((cartItem) =>
+                        items: items.map((cartItem) =>
                             cartItem.id === item.id
-                                ? {
-                                      ...cartItem,
-                                      quantity: cartItem.quantity + 1,
-                                  }
+                                ? { ...cartItem, quantity: cartItem.quantity + 1 }
                                 : cartItem
                         ),
                     });
 
-                    return;
+                    return true;
                 }
 
                 set({
-                    items: [
-                        ...get().items,
-                        {
-                            ...item,
-                            quantity: 1,
-                        },
-                    ],
+                    items: [...items, { ...item, quantity: 1 }],
                 });
+
+                return true;
             },
 
             addToCartWithQuantity: (item, quantity) => {
-                if (quantity <= 0) return;
+                if (quantity <= 0) return false;
 
-                const existingItem = get().items.find((cartItem) => cartItem.id === item.id);
+                const items = get().items;
+
+                if (items.length > 0 && items[0].restaurantId !== item.restaurantId) {
+                    return false;
+                }
+
+                const existingItem = items.find((cartItem) => cartItem.id === item.id);
 
                 if (existingItem) {
                     set({
-                        items: get().items.map((cartItem) =>
+                        items: items.map((cartItem) =>
                             cartItem.id === item.id
                                 ? { ...cartItem, quantity: cartItem.quantity + quantity }
                                 : cartItem
                         ),
                     });
 
-                    return;
+                    return true;
                 }
 
                 set({
-                    items: [...get().items, { ...item, quantity }],
+                    items: [...items, { ...item, quantity }],
                 });
+
+                return true;
             },
 
             removeFromCart: (id) => {

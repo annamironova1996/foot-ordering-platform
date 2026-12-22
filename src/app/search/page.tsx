@@ -33,7 +33,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 </div>
             ) : (
                 <>
-                    <div className='mt-3 sm:mt-5'>
+                    <div className="mt-3 sm:mt-5">
                         <p className="text-sm leading-relaxed text-muted sm:text-base">
                             {results.length} результатов найдено
                         </p>
@@ -51,6 +51,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                                 name={result.name}
                                 description={result.description}
                                 price={result.price}
+                                restaurantId={result.restaurant.id}
                             />
                         ))}
                     </div>

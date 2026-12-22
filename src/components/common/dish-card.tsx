@@ -13,21 +13,36 @@ export type DishCardProps = {
     name: string;
     description: string;
     price: number;
+    restaurantId: string;
 };
 
-export function DishCard({ id, slug, image, name, description, price }: DishCardProps) {
+export function DishCard({
+    id,
+    slug,
+    image,
+    name,
+    description,
+    price,
+    restaurantId,
+}: DishCardProps) {
     const addToCart = useCartStore((state) => state.addToCart);
 
     const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         e.stopPropagation();
 
-        addToCart({
+        const success = addToCart({
             id,
             name,
             price,
             image,
+            restaurantId,
         });
+
+        if (!success) {
+            toast.error('Не получилось добавить товар: все блюда должны быть из одного ресторана!');
+            return;
+        }
 
         toast.success(`${name} добавлен в корзину!`);
     };

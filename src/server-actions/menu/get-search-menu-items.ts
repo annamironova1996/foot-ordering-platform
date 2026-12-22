@@ -24,6 +24,7 @@ export async function getSearchMenuItems(search: string) {
             with: {
                 restaurant: {
                     columns: {
+                        id: true,
                         name: true,
                         slug: true,
                     },
@@ -44,6 +45,7 @@ export async function getSearchMenuItems(search: string) {
             topDish: menuItem.topDish,
             slug: menuItem.slug,
             restaurant: {
+                id: menuItem.restaurant.id,
                 name: menuItem.restaurant.name,
                 slug: menuItem.restaurant.slug,
             },
