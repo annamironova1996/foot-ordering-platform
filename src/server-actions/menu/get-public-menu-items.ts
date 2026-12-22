@@ -7,9 +7,9 @@ import { and, count, desc, eq } from 'drizzle-orm';
 
 export async function getPublicMenuItems(category?: string, page: number = 1) {
     try {
-        const currentPage = Math.max(1, Math.floor(page));
-        const limit = Math.max(1, Math.floor(PAGE_SIZE_SHOP));
-        const offset = (currentPage - 1) * limit;
+        const limit = Number.isFinite(PAGE_SIZE_SHOP) ? Math.max(1, Math.floor(PAGE_SIZE_SHOP)) : 8;
+
+        const requestedPage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
 
         const where = category
             ? and(eq(menuItem.available, true), eq(menuItem.category, category))
@@ -17,8 +17,13 @@ export async function getPublicMenuItems(category?: string, page: number = 1) {
 
         const [totalResult] = await db.select({ count: count() }).from(menuItem).where(where);
 
-        const totalItems = totalResult.count;
+        const totalItems = Number(totalResult.count);
         const totalPages = Math.ceil(totalItems / limit);
+
+        // Не позволяем запросить страницу за пределами пагинации.
+        const currentPage = Math.min(requestedPage, Math.max(totalPages, 1));
+
+        const offset = (currentPage - 1) * limit;
 
         const menuItems = await db.query.menuItem.findMany({
             where,
@@ -41,7 +46,7 @@ export async function getPublicMenuItems(category?: string, page: number = 1) {
                     },
                 },
             },
-            orderBy: desc(menuItem.createdAt),
+            orderBy: [desc(menuItem.createdAt), desc(menuItem.id)],
             limit,
             offset,
         });
@@ -81,7 +86,7 @@ export async function getPublicMenuItems(category?: string, page: number = 1) {
             success: false,
             menuItems: [],
             pagination: {
-                currentPage: page,
+                currentPage: 1,
                 pageSize: PAGE_SIZE_SHOP,
                 totalItems: 0,
                 totalPages: 0,

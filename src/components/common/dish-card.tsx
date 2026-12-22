@@ -49,10 +49,10 @@ export function DishCard({
     return (
         <Link
             key={id}
-            href={`/menu/${slug.toLocaleLowerCase().replaceAll(' ', '-')}`}
-            className="group overflow-hidden rounded-xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-lg"
+            href={`/menu/${slug.toLowerCase().replaceAll(' ', '-')}`}
+            className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-lg"
         >
-            <div className="relative aspect-4/3 overflow-hidden">
+            <div className="relative aspect-[4/3] overflow-hidden">
                 <Image
                     src={image}
                     alt={name}
@@ -60,14 +60,17 @@ export function DishCard({
                     fill
                 />
             </div>
-            <div className="p-4">
+
+            <div className="flex flex-1 flex-col p-4">
                 <h3 className="text-base font-semibold text-text transition group-hover:text-primary">
                     {name}
                 </h3>
+
                 <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted">
                     {description}
                 </p>
-                <div className="mt-4 flex items-center justify-between">
+
+                <div className="mt-auto flex items-center justify-between pt-4">
                     <span className="text-lg font-bold text-primary">
                         {price.toLocaleString('ru-RU', {
                             minimumFractionDigits: 2,
@@ -75,13 +78,10 @@ export function DishCard({
                         })}{' '}
                         ₽
                     </span>
-                    <button
-                        type="button"
-                        onClick={handleAddToCart}
-                        className="cursor-pointer flex h-8 w-8 items-center justify-center rounded-full bg-primary text-lg text-white transition group-hover:bg-primary-hover"
-                    >
+
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-lg text-white transition group-hover:bg-primary-hover">
                         <GoPlus size={18} />
-                    </button>
+                    </span>
                 </div>
             </div>
         </Link>

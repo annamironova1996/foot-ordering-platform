@@ -1,7 +1,5 @@
 import { OrdersComponent } from '@/components/admin/orders-component';
-import { PaginationComponent } from '@/components/common/pagination-component';
 import { OrdersComponentSkeleton } from '@/components/skeletons/orders-component-skeleton';
-import { PaginationSkeleton } from '@/components/skeletons/pagination-skeleton';
 import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';

@@ -27,7 +27,7 @@ export async function getTopDishes() {
                 topDish: true,
                 slug: true,
             },
-            limit: 6,
+            limit: 8,
             orderBy: desc(menuItem.createdAt),
         });
 

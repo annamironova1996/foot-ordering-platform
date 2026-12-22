@@ -2,7 +2,7 @@
 
 import { getRestaurants } from '@/server-actions/restaurants/get-restaurants';
 import { requireAdmin } from '../auth/require-admin';
-import { PAGE_SIZE_ADMIN, PAGE_SIZE_SHOP } from '@/constants/pagination';
+import { PAGE_SIZE_ADMIN } from '@/constants/pagination';
 import { RestaurantsSource } from '@/types/restaurant';
 
 export async function getAllRestaurants(page: number = 1, source: RestaurantsSource = 'admin') {

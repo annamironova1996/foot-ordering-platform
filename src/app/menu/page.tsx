@@ -1,10 +1,8 @@
-import { DishCard } from '@/components/common/dish-card';
 import { MenuItemsComponent } from '@/components/common/menu-items-component';
 import { Container } from '@/components/layouts/container';
 import { SectionHeader } from '@/components/layouts/section-header';
 import { MenuItemsComponentSkeleton } from '@/components/skeletons/menu-items-component-skeleton';
 import { menuCategories } from '@/constants/menu-categories';
-import { getPublicMenuItems } from '@/server-actions/menu/get-public-menu-items';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
@@ -22,10 +20,8 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
 
     const selectedCategory = category ?? 'all';
 
-    const selectedCategoryLabel =
-        selectedCategory === 'all'
-            ? 'Все блюда'
-            : menuCategories.find((item) => item.slug === selectedCategory)?.name ?? 'Все блюда';
+    const parsedPage = Number(page);
+    const currentPage = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
     return (
         <Container className="min-h-screen pb-16">
@@ -68,7 +64,7 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
                 </div>
             </section>
             <Suspense fallback={<MenuItemsComponentSkeleton />}>
-                <MenuItemsComponent page={Number(page) | 1} category={category} />
+                <MenuItemsComponent page={currentPage} category={category} />
             </Suspense>
         </Container>
     );

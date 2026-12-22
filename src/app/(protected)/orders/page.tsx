@@ -3,7 +3,6 @@ import { Container } from '@/components/layouts/container';
 import { SectionHeader } from '@/components/layouts/section-header';
 import { getUserOrders } from '@/server-actions/orders/get-user-orders';
 import Link from 'next/link';
-import { Suspense } from 'react';
 import { FiShoppingBag } from 'react-icons/fi';
 
 export const dynamic = 'force-dynamic';

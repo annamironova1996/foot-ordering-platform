@@ -29,10 +29,7 @@ export function CheckoutComponents({ address }: CheckoutComponentsProps) {
     const restaurantId = useCartStore((state) => state.items[0]?.restaurantId ?? null);
 
     useEffect(() => {
-        if (!restaurantId) {
-            setDeliveryFee(0);
-            return;
-        }
+        if (!restaurantId) return;
 
         let isActive = true;
 
@@ -42,10 +39,14 @@ export function CheckoutComponents({ address }: CheckoutComponentsProps) {
             try {
                 const result = await getDeliveryFeeByRestaurantId(restaurantId);
 
-                if (isActive && result.success) {
+                if (!isActive) return;
+
+                if (result.success) {
                     setDeliveryFee(Number(result.deliveryFee));
+                } else {
+                    toast.error('Не удалось получить стоимость доставки!');
                 }
-            } catch (error) {
+            } catch {
                 if (isActive) {
                     toast.error('Не удалось получить стоимость доставки!');
                 }

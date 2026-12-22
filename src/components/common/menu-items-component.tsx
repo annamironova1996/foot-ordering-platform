@@ -24,7 +24,7 @@ export async function MenuItemsComponent({ category, page }: MenuItemsComponentP
     return (
         <section className="mx-auto mt-8 max-w-7xl px-6">
             {menuItems.length > 0 ? (
-                <section className="mx-auto mt-8 max-w-7xl px-6">
+                <>
                     <SectionHeader
                         title={selectedCategoryLabel}
                         subtitle={`${pagination.totalItems} вкусных блюд`}
@@ -32,6 +32,7 @@ export async function MenuItemsComponent({ category, page }: MenuItemsComponentP
                     <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {menuItems.map((item) => (
                             <DishCard
+                                key={item.id}
                                 id={item.id}
                                 slug={item.slug}
                                 image={item.image}
@@ -48,7 +49,7 @@ export async function MenuItemsComponent({ category, page }: MenuItemsComponentP
                         linkUrl={'/menu'}
                         category={category}
                     />
-                </section>
+                </>
             ) : (
                 <div className="mt-6 rounded-xl border border-border bg-white px-6 py-12 text-center">
                     <p className="font-medium text-text">Ни одного блюда не найдено!</p>

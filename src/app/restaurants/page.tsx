@@ -27,7 +27,7 @@ export default async function RestaurantsPage({ searchParams }: RestaurantsPageP
                 className="mx-auto max-w-xl text-center"
             />
             <Suspense fallback={<RestaurantsListSkeleton />}>
-                <RestaurantsList currentPage={currentPage} />
+                <RestaurantsList currentPage={currentPage}  />
             </Suspense>
         </Container>
     );

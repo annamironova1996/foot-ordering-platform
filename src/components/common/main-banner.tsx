@@ -6,7 +6,7 @@ export function MainBanner() {
         <div className="relative overflow-hidden h-full rounded-lg bg-primary">
             {/* Фоновое изображение (комп версия)*/}
             <Image
-                src="/images/main-banner-bg.png"
+                src="/images/main-banner-bg.jpeg"
                 alt="Баннер"
                 width={2000}
                 height={700}
@@ -15,7 +15,7 @@ export function MainBanner() {
 
             {/* Фоновое изображение (моб версия) */}
             <Image
-                src="/images/main-banner-bg-sm.png"
+                src="/images/main-banner-bg-sm.jpeg"
                 alt="Баннер"
                 width={1000}
                 height={1200}

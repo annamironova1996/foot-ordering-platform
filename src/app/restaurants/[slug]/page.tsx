@@ -2,7 +2,6 @@ import Image from 'next/image';
 import { Container } from '@/components/layouts/container';
 import { FiClock, FiMapPin, FiStar } from 'react-icons/fi';
 import { SectionHeader } from '@/components/layouts/section-header';
-import { DishCard } from '@/components/common/dish-card';
 import { getPublicRestaurant } from '@/server-actions/restaurants/get-public-restaurant';
 import { notFound } from 'next/navigation';
 import { RatingForm } from '@/components/common/rating-form';
@@ -62,10 +61,12 @@ export default async function RestaurantPage({ params }: RestaurantPageType) {
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
                         <div className="flex items-center gap-2">
                             <FiStar size={16} className="fill-current text-orange-500" />
-                            <span className="font-medium text-text">{restaurant.rating.toLocaleString("en-US", {
-                                minimumFractionDigits: 1,
-                                maximumFractionDigits: 1,
-                            })}</span>
+                            <span className="font-medium text-text">
+                                {restaurant.rating.toLocaleString('en-US', {
+                                    minimumFractionDigits: 1,
+                                    maximumFractionDigits: 1,
+                                })}
+                            </span>
                         </div>
                         <div className="flex items-center gap-2">
                             <FiClock size={16} />
@@ -91,7 +92,10 @@ export default async function RestaurantPage({ params }: RestaurantPageType) {
                 <Suspense fallback={<RestaurantMenuItemsSkeleton />}>
                     <RestaurantMenuItems
                         restaurantId={restaurant.id}
-                        initialItems={menuResult.items}
+                        initialItems={menuResult.items.map((item) => ({
+                            ...item,
+                            restaurantId: restaurant.id,
+                        }))}
                         initialHasMore={menuResult.pagination.hasMore}
                     />
                 </Suspense>
