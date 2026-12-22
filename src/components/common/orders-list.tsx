@@ -49,7 +49,10 @@ export function OrdersList({ initialOrders, initialHasMore }: OrdersListProps) {
                             <div>
                                 <p className="text-sm font-semibold text-text">Заказ №{order.id}</p>
                                 <p className="text-xs text-muted">
-                                    Дата оформления {order.orderDate.toLocaleString('ru-RU')}
+                                    Дата оформления{' '}
+                                    {typeof order.orderDate === 'string'
+                                        ? order.orderDate
+                                        : order.orderDate.toLocaleDateString('ru-RU')}
                                 </p>
                             </div>
                         </div>

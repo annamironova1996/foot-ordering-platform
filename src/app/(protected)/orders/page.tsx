@@ -1,7 +1,6 @@
 import { OrdersList } from '@/components/common/orders-list';
 import { Container } from '@/components/layouts/container';
 import { SectionHeader } from '@/components/layouts/section-header';
-import { OrdersListSkeleton } from '@/components/skeletons/orders-list-skeleton';
 import { getUserOrders } from '@/server-actions/orders/get-user-orders';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -49,9 +48,7 @@ export default async function OrdersPage() {
                     className="mb-8"
                 />
 
-                <Suspense fallback={<OrdersListSkeleton />}>
-                    <OrdersList initialOrders={orders} initialHasMore={hasMore} />
-                </Suspense>
+                <OrdersList initialOrders={orders} initialHasMore={hasMore} />
             </section>
         </Container>
     );
