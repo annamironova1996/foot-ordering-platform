@@ -54,7 +54,7 @@ export function RestaurantMenuItems({
                         type="button"
                         onClick={handleShowMore}
                         disabled={isPending}
-                        className="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-white disabled:opacity-50"
+                        className="rounded-lg bg-primary hover:bg-primary-hover px-6 py-3 text-sm font-medium text-white disabled:opacity-50"
                     >
                         {isPending ? 'Загрузка...' : 'Посмотреть больше'}
                     </button>
