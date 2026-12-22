@@ -139,10 +139,6 @@ export const order = pgTable(
             precision: 10,
             scale: 2,
         }).notNull(),
-        tax: numeric('tax', {
-            precision: 10,
-            scale: 2,
-        }).notNull(),
         total: numeric('total', {
             precision: 10,
             scale: 2,

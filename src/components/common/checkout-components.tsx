@@ -5,10 +5,11 @@ import { Container } from '@/components/layouts/container';
 import { FaMapMarkedAlt, FaMinus, FaMoneyBillWave, FaPlus, FaTrash } from 'react-icons/fa';
 import { useCartStore } from '@/store/cart-store';
 import { getUserAddress } from '@/server-actions/checkout/get-user-address';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { placeOrder } from '@/server-actions/checkout/place-order';
+import { getDeliveryFeeByRestaurantId } from '@/server-actions/restaurants/get-delivery-fee-by-restaurant-id';
 
 interface CheckoutComponentsProps {
     address: Awaited<ReturnType<typeof getUserAddress>>['address'];
@@ -17,16 +18,65 @@ interface CheckoutComponentsProps {
 export function CheckoutComponents({ address }: CheckoutComponentsProps) {
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [deliveryFee, setDeliveryFee] = useState(0);
+    const [isDeliveryFeeLoading, setIsDeliveryFeeLoading] = useState(false);
     const cartItems = useCartStore((state) => state.items);
     const getSubtotal = useCartStore((state) => state.getSubtotal);
     const removeFromCart = useCartStore((state) => state.removeFromCart);
     const updateQuantity = useCartStore((state) => state.updateQuantity);
     const clearCart = useCartStore((state) => state.clearCart);
 
+    const restaurantId = useCartStore((state) => state.items[0]?.restaurantId ?? null);
+
+    useEffect(() => {
+        if (!restaurantId) {
+            setDeliveryFee(0);
+            return;
+        }
+
+        let isActive = true;
+
+        const fetchDeliveryFee = async () => {
+            setIsDeliveryFeeLoading(true);
+
+            try {
+                const result = await getDeliveryFeeByRestaurantId(restaurantId);
+
+                if (isActive && result.success) {
+                    setDeliveryFee(Number(result.deliveryFee));
+                }
+            } catch (error) {
+                if (isActive) {
+                    toast.error('Не удалось получить стоимость доставки!');
+                }
+            } finally {
+                if (isActive) {
+                    setIsDeliveryFeeLoading(false);
+                }
+            }
+        };
+
+        fetchDeliveryFee();
+
+        return () => {
+            isActive = false;
+        };
+    }, [restaurantId]);
+
     const subtotal = getSubtotal();
 
-    const deliveryFee = 0;
     const total = subtotal + deliveryFee;
+    const totalContent = isDeliveryFeeLoading ? (
+        <span className="inline-block h-6 w-24 animate-pulse rounded bg-gray-200" />
+    ) : (
+        <>
+            {total.toLocaleString('ru-RU', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            })}{' '}
+            ₽
+        </>
+    );
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -239,18 +289,31 @@ export function CheckoutComponents({ address }: CheckoutComponentsProps) {
                     <div className="space-y-4 p-5">
                         <div className="flex justify-between text-sm text-muted">
                             <span>Сумма заказа</span>
-                            <span>{subtotal.toFixed(2)} ₽</span>
+                            <span>
+                                {subtotal.toLocaleString('ru-RU', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}{' '}
+                                ₽
+                            </span>
                         </div>
                         <div className="flex justify-between text-sm text-muted">
                             <span>Стоимость доставки</span>
-                            <span>{deliveryFee.toFixed(2)} ₽</span>
+                            <span>
+                                {isDeliveryFeeLoading ? (
+                                    <span className="inline-block h-4 w-16 animate-pulse rounded bg-gray-100" />
+                                ) : (
+                                    `${deliveryFee.toLocaleString('ru-RU', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2,
+                                    })} ₽`
+                                )}
+                            </span>
                         </div>
                         <div className="border-t border-border" />
                         <div className="flex items-center justify-between">
                             <span className="font-semibold text-text">Итого</span>
-                            <span className="text-xl font-bold text-primary">
-                                {total.toFixed(2)} ₽
-                            </span>
+                            <span className="text-xl font-bold text-primary">{totalContent}</span>
                         </div>
                         <div className="rounded-lg bg-background p-3">
                             <div className="flex items-start gap-2">
@@ -260,16 +323,14 @@ export function CheckoutComponents({ address }: CheckoutComponentsProps) {
                                 />
                                 <p className="text-xs leading-relaxed text-muted">
                                     Вы оплатите{' '}
-                                    <span className="font-semibold text-text">
-                                        {total.toFixed(2)} ₽
-                                    </span>{' '}
+                                    <span className="font-semibold text-text">{totalContent}</span>{' '}
                                     наличными при получении заказа
                                 </p>
                             </div>
                         </div>
                         <button
                             type="submit"
-                            disabled={isSubmitting}
+                            disabled={isSubmitting || isDeliveryFeeLoading}
                             className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
                         >
                             Оформить заказ
