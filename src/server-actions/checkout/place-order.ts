@@ -130,9 +130,7 @@ export async function placeOrder(formData: FormData, cartItems: CartItemInput[])
             };
         });
 
-        const tax = Number((subTotal * 0.22).toFixed(2));
-
-        const total = Number((subTotal + deliveryFee + tax).toFixed(2));
+        const total = Number((subTotal + deliveryFee).toFixed(2));
 
         /* Создать/обновить адрес + создат заказ */
         const newOrder = await db.transaction(async (tx) => {
@@ -189,7 +187,6 @@ export async function placeOrder(formData: FormData, cartItems: CartItemInput[])
                     deliveryNotes: notes || null,
                     subtotal: subTotal.toFixed(2),
                     deliveryFee: deliveryFee.toFixed(2),
-                    tax: tax.toFixed(2),
                     total: total.toFixed(2),
                     paymentMethod: 'Оплата наличными при получении',
                     paymentStatus: 'pending',
