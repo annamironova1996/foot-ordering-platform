@@ -103,7 +103,13 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
                                                 </button>
                                             </div>
                                             <p className="text-sm font-semibold trxt-text">
-                                                {(item.price * item.quantity).toFixed(2)}
+                                                {(item.price * item.quantity).toLocaleString(
+                                                    'ru-RU',
+                                                    {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                )}
                                             </p>
                                         </div>
                                     </div>
@@ -124,7 +130,11 @@ export function CartSidebar({ open, onClose }: CartSidebarProps) {
                     <div className="mb-4 flex items-center justify-between">
                         <span className="text-sm text-muted">Сумма заказа</span>
                         <span className="text-lg font-semibold text-text">
-                            {subtotal.toFixed(2)} ₽
+                            {subtotal.toLocaleString('ru-RU', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                            })}{' '}
+                            ₽
                         </span>
                     </div>
                     <p className="mb-4 text-xs leading-5 text-muted">

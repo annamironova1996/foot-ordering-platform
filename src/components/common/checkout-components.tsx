@@ -274,7 +274,11 @@ export function CheckoutComponents({ address }: CheckoutComponentsProps) {
                                             <FaTrash size={13} />
                                         </button>
                                         <p className="font-semibold text-text">
-                                            {(item.price * item.quantity).toFixed(2)} ₽
+                                            {(item.price * item.quantity).toLocaleString('ru-RU', {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            })}{' '}
+                                            ₽
                                         </p>
                                     </div>
                                 </div>
